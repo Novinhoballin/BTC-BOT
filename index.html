@@ -304,6 +304,21 @@ button.bot-row:active{opacity:.7}
 .btable td small{display:block;font-size:11px;font-weight:600;margin-top:1px}
 .day-split{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);margin:-4px 0 12px}
 .day-split:empty{display:none}
+.trow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px}
+.field.time{width:auto;min-width:98px;max-width:150px;padding-left:8px;padding-right:8px;text-align:center;font-variant-numeric:tabular-nums;font-weight:650}
+.field.time::-webkit-date-and-time-value{text-align:center}
+.dayflow{margin:-6px 0 12px;font-size:12.5px;color:var(--muted)}
+.dayflow[hidden]{display:none}
+.dayflow summary{cursor:pointer;text-align:center;font-weight:650;list-style:none;padding:4px 0}
+.dayflow summary::-webkit-details-marker{display:none}
+.dayflow summary::after{content:' ▾';font-size:10px}
+.dayflow[open] summary::after{content:' ▴'}
+.dayflow>div{background:var(--card-2);border-radius:12px;padding:8px 12px;margin-top:4px}
+.dfrow{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:5px 0;border-top:1px solid var(--line)}
+.dfrow:first-child{border-top:0}
+.dfrow .dft{color:var(--text);font-weight:650}
+.dfrow .dfw{display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dfrow>span.muted{grid-column:2 / 4;font-size:11.5px;margin-top:-3px}
 .day-split span{display:inline-flex;align-items:center}
 .day-split b{margin-left:5px}
 .sheet-tabs{margin-bottom:12px}
@@ -1122,11 +1137,37 @@ const state = {
   storageOk: true
 };
 
+/* --- Uhrzeiten: Minuten seit Mitternacht (0–1439), null = ohne Uhrzeit (ans Tagesende sortiert) --- */
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const cleanMin = v => (Number.isInteger(v) && v >= 0 && v < 1440 ? v : null);
+const minFromTs = ts => { if (!Number.isFinite(ts) || ts <= 0) return null; const d = new Date(ts); return d.getHours() * 60 + d.getMinutes(); };
+const fmtMin = m => (m == null ? '' : `${pad(Math.floor(m / 60))}:${pad(m % 60)}`);
+function parseMin(v) {
+  const r = /^\s*(\d{1,2})[:.](\d{2})/.exec(String(v || ''));
+  if (!r) return null;
+  const h = +r[1], mi = +r[2];
+  return h < 24 && mi < 60 ? h * 60 + mi : null;
+}
+/**
+ * Alle Buchungen eines Tages in zeitlicher Reihenfolge.
+ * Gleiche Minute: Ein-/Auszahlungen zuerst, dann nach Eintragezeitpunkt.
+ */
+function dayEvents(rec) {
+  const ev = [];
+  (rec.flows || []).forEach((f, i) => ev.push({ k: 'f', cents: f.cents, m: f.m, ts: f.ts || 0, o: 0, i }));
+  (rec.trades || []).forEach((t, i) => ev.push({ k: 'btc', cents: t.cents, m: t.m, ts: t.ts || 0, o: 1, i }));
+  (rec.gold || []).forEach((t, i) => ev.push({ k: 'gold', cents: t.cents, m: t.m, ts: t.ts || 0, o: 1, i }));
+  const key = m => (m == null ? 1440 : m);
+  return ev.sort((a, b) => key(a.m) - key(b.m) || a.o - b.o || (a.ts && b.ts ? a.ts - b.ts : 0));
+}
+
 function cleanTrades(list) {
   return (Array.isArray(list) ? list : []).slice(0, MAX_TRADES).map(t => ({
     type: t.type === 'down' ? 'down' : 'up',
     cents: Math.round(Number(t.cents) || 0) || 0,
-    note: typeof t.note === 'string' ? t.note.slice(0, 500) : ''
+    note: typeof t.note === 'string' ? t.note.slice(0, 500) : '',
+    m: cleanMin(t.m),
+    ts: Number.isFinite(t.ts) ? t.ts : 0
   }));
 }
 
@@ -1142,7 +1183,8 @@ function cleanGold(list) {
     const hasPos = Array.isArray(t.pos) && t.pos.length;
     const pos = hasPos ? t.pos.slice(0, MAX_POS).map(x => Math.round(Number(x) || 0) || 0) : [Math.round(Number(t.cents) || 0) || 0];
     const fee = hasPos && Number.isFinite(t.fee) ? Math.max(0, Math.round(t.fee)) : 0;
-    return { pos, fee, cents: goldNet(pos, fee), note: typeof t.note === 'string' ? t.note.slice(0, 200) : '', ts: Number.isFinite(t.ts) ? t.ts : 0 };
+    const ts = Number.isFinite(t.ts) ? t.ts : 0;
+    return { pos, fee, cents: goldNet(pos, fee), note: typeof t.note === 'string' ? t.note.slice(0, 200) : '', m: t.m === undefined ? minFromTs(ts) : cleanMin(t.m), ts };
   });
 }
 
@@ -1151,7 +1193,7 @@ function cleanFlows(list) {
   return (Array.isArray(list) ? list : [])
     .filter(f => f && Number.isFinite(Number(f.cents)) && Math.round(Number(f.cents)) !== 0)
     .slice(0, 50)
-    .map(f => ({ cents: Math.round(Number(f.cents)), note: typeof f.note === 'string' ? f.note.slice(0, 200) : '', ts: Number.isFinite(f.ts) ? f.ts : 0 }));
+    .map(f => ({ cents: Math.round(Number(f.cents)), note: typeof f.note === 'string' ? f.note.slice(0, 200) : '', m: f.m === undefined ? 0 : cleanMin(f.m), ts: Number.isFinite(f.ts) ? f.ts : 0 }));
 }
 
 async function loadAll() {
@@ -1249,10 +1291,18 @@ function compute() {
     const flow = fl.reduce((a, f) => a + f.cents, 0);
     fl.forEach(f => { if (f.cents > 0) deposits += f.cents; else withdrawals -= f.cents; });
     const startB = bal;
-    bal += flow;                                   // Ein-/Auszahlungen zu Beginn des Tages
+    bal += flow;                                   // Kontostand inkl. Ein-/Auszahlungen des Tages
     const before = bal;
     const idxBefore = idxV;
-    if (before > 0) idxV *= 1 + sum / before;      // zeitgewichtete Rendite (Index)
+    // Zeitgewichtet je Trade: Ergebnis ÷ Kontostand direkt davor (Reihenfolge nach Uhrzeit, Ein-/Auszahlungen ab ihrer Uhrzeit)
+    const f = { btc: 1, gold: 1 };
+    if (rec) {
+      let b = startB;
+      for (const e of dayEvents(rec)) {
+        if (e.k !== 'f' && b > 0) { const r = 1 + e.cents / b; f[e.k] *= r; idxV *= r; }
+        b += e.cents;
+      }
+    }
     bal += sum;
     cumPl += sum;
     // Allzeithoch = Kontostand am Tag des Performance-Hochs (Ein-/Auszahlungen erzeugen kein neues Hoch)
@@ -1271,7 +1321,7 @@ function compute() {
       list.forEach(t => { const b = byType[t.type]; b.n++; b.sum += t.cents; if (t.cents > 0) b.wins++; });
     }
     idx.set(iso, series.length);
-    series.push({ n, iso, startB, flow, before, sum, btc, gold, nB: list.length, nG: gl.length, after: bal, count: list.length + gl.length, traded, idxBefore, idx: idxV, cumPl, dd, ddPct });
+    series.push({ n, iso, startB, flow, before, sum, btc, gold, f, nB: list.length, nG: gl.length, after: bal, count: list.length + gl.length, traded, idxBefore, idx: idxV, cumPl, dd, ddPct });
   }
 
   // Monate
@@ -1582,8 +1632,8 @@ function goToday() {
    TAGES-MODAL (Bottom Sheet) – Trades erfassen/bearbeiten/löschen
    ========================================================= */
 const editor = { date: null, slots: [null, null], gold: [], flows: [], tab: 'btc', g: null, c: null };
-const newSlot = () => ({ type: 'up', sign: 1, amount: '', note: '', saved: false });
-const newGForm = () => ({ sign: 1, amount: '', note: '', pos: [], edit: -1 });
+const newSlot = () => ({ type: 'up', sign: 1, amount: '', note: '', m: nowMin(), ts: 0, saved: false });
+const newGForm = () => ({ sign: 1, amount: '', note: '', m: nowMin(), pos: [], edit: -1 });
 
 /** Kann der Gold-Bot an diesem Tag erfasst werden? (ab Start oder wenn schon Gold-Trades vorhanden) */
 function goldOpenOn(iso) {
@@ -1601,7 +1651,7 @@ function openDay(iso, { focus = false, bot = null, tab = null } = {}) {
   editor.date = iso;
   editor.slots = [0, 1].map(i => {
     const t = rec && rec.trades[i];
-    return t ? { type: t.type, sign: t.cents < 0 ? -1 : 1, amount: toInput(t.cents), note: t.note || '', saved: true } : null;
+    return t ? { type: t.type, sign: t.cents < 0 ? -1 : 1, amount: toInput(t.cents), note: t.note || '', m: t.m, ts: t.ts || 0, saved: true } : null;
   });
   editor.gold = rec && rec.gold ? rec.gold.map(g => ({ ...g })) : [];
   editor.g = newGForm();
@@ -1647,7 +1697,7 @@ function slotHTML(s, i) {
         <input id="amt${i}" data-i="${i}" data-f="amount" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0,00" value="${esc(s.amount)}" aria-label="Ergebnis in Euro">
         <span class="cur">€</span>
       </label>
-      <input class="field" data-i="${i}" data-f="note" type="text" maxlength="500" placeholder="Notiz (optional)" value="${esc(s.note)}" aria-label="Notiz">
+      <div class="trow"><input class="field time" data-i="${i}" data-f="time" type="time" value="${fmtMin(s.m)}" aria-label="Uhrzeit von Trade ${i + 1}"><input class="field" data-i="${i}" data-f="note" type="text" maxlength="500" placeholder="Notiz (optional)" value="${esc(s.note)}" aria-label="Notiz"></div>
     </div>
   </div>`;
 }
@@ -1684,11 +1734,14 @@ function renderEditor() {
     <div class="sheet-body" id="sheetBody">
       <div class="bal3" id="bal3"></div>
       <p class="day-split" id="daySplit"></p>
+      <details class="dayflow" id="dayFlow"${ls.get('bj.flowOpen', false) ? ' open' : ''}><summary>Reihenfolge des Tages<span id="dayFlowCnt" class="num"></span></summary><div id="dayFlowList"></div></details>
       <div class="seg sheet-tabs" role="tablist">${sheetTabHTML('btc')}${goldOk ? sheetTabHTML('gold') : ''}${sheetTabHTML('cash')}</div>
       ${body}
       ${hasTrades && tab !== 'cash' ? `<button class="clear-day" data-act="clear" type="button">Alle Trades dieses Tages löschen${goldOk ? ' (beide Bots)' : ''}</button>` : ''}
     </div>
     <div class="sheet-foot">${foot}</div>`;
+  const df = $('#dayFlow');
+  if (df) df.addEventListener('toggle', () => ls.set('bj.flowOpen', df.open));
   if (tab === 'gold') updateGoldUI(); else if (tab === 'cash') updateCashUI(); else updateEditorSummary();
 }
 
@@ -1727,6 +1780,33 @@ function updateEditorSummary() {
   if (cb) cb.textContent = nB ? String(nB) : '';
   if (cg) cg.textContent = nG ? String(nG) : '';
   if (cc) cc.textContent = editor.flows.length ? String(editor.flows.length) : '';
+  renderDayFlow(startB);
+}
+
+/** Ablauf des Tages nach Uhrzeit: jeder Trade mit dem Kontostand direkt davor */
+function renderDayFlow(startB) {
+  const box = $('#dayFlowList'), det = $('#dayFlow');
+  if (!box || !det) return;
+  const trades = [];
+  editor.slots.forEach(s => {
+    if (!s) return;
+    const p = parseAmount(s.amount);
+    if (p) trades.push({ type: s.type, cents: (p.cents * s.sign) || 0, m: s.m, ts: s.ts || 0 });
+  });
+  const ev = dayEvents({ trades, gold: editor.gold, flows: editor.flows });
+  const nT = ev.filter(e => e.k !== 'f').length;
+  det.hidden = !ev.length;
+  $('#dayFlowCnt').textContent = ev.length ? ` · ${nT} Trade${nT === 1 ? '' : 's'}${editor.flows.length ? ' + Kapital' : ''}` : '';
+  let b = startB;
+  box.innerHTML = ev.map(e => {
+    const base = b;
+    b += e.cents;
+    const who = e.k === 'f'
+      ? `<i class="bdot" style="background:var(--muted)"></i>${e.cents >= 0 ? 'Einzahlung' : 'Auszahlung'}`
+      : `<i class="bdot" style="background:${botColor(e.k)}"></i>${esc(botName(e.k))}`;
+    const info = e.k !== 'f' && base > 0 ? `<span class="muted">${pct(e.cents / base)} auf ${money(base)}</span>` : '<span class="muted">zählt nicht als Gewinn</span>';
+    return `<div class="dfrow"><span class="dft num">${e.m == null ? '–:–' : fmtMin(e.m)}</span><span class="dfw">${who}</span><b class="num ${tone(e.cents)}">${money(e.cents, { sign: true })}</b>${info}</div>`;
+  }).join('') + (ev.some(e => e.m == null) ? '<p class="footnote" style="margin:6px 0 0">Ohne Uhrzeit = ans Tagesende sortiert.</p>' : '') + '<p class="footnote" style="margin:6px 0 0">Gleiche Minute: zuerst Ein-/Auszahlungen, dann in Eintrage-Reihenfolge. Uhrzeit ändern = Reihenfolge ändern.</p>';
 }
 
 async function saveEditor() {
@@ -1737,7 +1817,7 @@ async function saveEditor() {
     if (!s.saved && !String(s.amount).trim()) return; // leerer neuer Trade wird ignoriert
     const p = parseAmount(s.amount);
     if (!p) { bad = i; return; }
-    trades.push({ type: s.type, cents: (p.cents * s.sign) || 0, note: s.note.trim().slice(0, 500) });
+    trades.push({ type: s.type, cents: (p.cents * s.sign) || 0, note: s.note.trim().slice(0, 500), m: s.m, ts: s.ts || Date.now() });
   });
   if (bad >= 0) {
     const w = $(`#amtWrap${bad}`);
@@ -1809,7 +1889,7 @@ function goldFormHTML() {
       </label>
       <div class="gchips" id="gChips" aria-live="polite"></div>
       <div class="gcalc" id="gCalc"></div>
-      <input class="field" id="gNote" type="text" maxlength="200" enterkeyhint="done" placeholder="Notiz (optional)" value="${esc(g.note)}" aria-label="Notiz">
+      <div class="trow"><input class="field time" id="gTime" type="time" value="${fmtMin(g.m)}" aria-label="Uhrzeit des Trades"><input class="field" id="gNote" type="text" maxlength="200" enterkeyhint="done" placeholder="Notiz (optional)" value="${esc(g.note)}" aria-label="Notiz"></div>
     </div>
     <p class="hint" style="margin-top:8px" id="gHint"></p>
   </div>
@@ -1859,7 +1939,7 @@ function updateGoldUI() {
       <div class="grow${g.edit === k ? ' editing' : ''}">
         <span class="gn num">${k + 1}</span>
         <button class="gbody" data-act="gedit" data-k="${k}" type="button" aria-label="Trade ${k + 1} bearbeiten">
-          <span class="gl1"><span class="gamt num ${tone(t.cents)}">${money(t.cents, { sign: true })}</span><span class="gnote">${t.pos.length} Pos.${t.ts ? ' · ' + fmtTime(t.ts) : ''}${t.note ? ' · ' + esc(t.note) : ''}</span></span>
+          <span class="gl1"><span class="gamt num ${tone(t.cents)}">${money(t.cents, { sign: true })}</span><span class="gnote">${t.m != null ? fmtMin(t.m) + ' · ' : ''}${t.pos.length} Pos.${t.note ? ' · ' + esc(t.note) : ''}</span></span>
           <span class="gl2 num">${t.pos.map(posStr).join(' · ')}${t.fee ? ` <i>− ${money(t.pos.length * t.fee)}</i>` : ''}</span>
         </button>
         <button class="trash" data-act="gdel" data-k="${k}" type="button" aria-label="Trade ${k + 1} löschen">${ICON.trash}</button>
@@ -1884,9 +1964,10 @@ function syncGoldSign() {
   if (sg) { sg.textContent = s > 0 ? '+' : MINUS; sg.className = 'sg ' + (s > 0 ? 'pos' : 'neg'); }
 }
 function resetGoldForm() {
-  const a = $('#gAmt'), nt = $('#gNote');
+  const a = $('#gAmt'), nt = $('#gNote'), tm = $('#gTime');
   if (a) a.value = editor.g.amount;
   if (nt) nt.value = editor.g.note;
+  if (tm) tm.value = fmtMin(editor.g.m);
   syncGoldSign();
 }
 function shakeGold() {
@@ -1926,7 +2007,7 @@ function goldSaveTrade() {
   const wasEdit = g.edit >= 0;
   if (!wasEdit && editor.gold.length >= MAX_GOLD) { toast(`Maximal ${MAX_GOLD} Gold-Trades pro Tag`, true); return; }
   const fee = tradeFee();
-  const t = { pos, fee, cents: goldNet(pos, fee), note: g.note.trim().slice(0, 200), ts: wasEdit ? (editor.gold[g.edit].ts || Date.now()) : Date.now() };
+  const t = { pos, fee, cents: goldNet(pos, fee), note: g.note.trim().slice(0, 200), m: g.m, ts: wasEdit ? (editor.gold[g.edit].ts || Date.now()) : Date.now() };
   const list = editor.gold.slice();
   if (wasEdit) list[g.edit] = t; else list.push(t);
   editor.gold = list;
@@ -1940,7 +2021,7 @@ function goldSaveTrade() {
 function goldEdit(k) {
   const t = editor.gold[k];
   if (!t) return;
-  editor.g = { sign: 1, amount: '', note: t.note || '', pos: t.pos.slice(), edit: k };
+  editor.g = { sign: 1, amount: '', note: t.note || '', m: t.m, pos: t.pos.slice(), edit: k };
   resetGoldForm();
   updateGoldUI();
   const a = $('#gAmt');
@@ -1972,8 +2053,8 @@ async function requestCloseSheet() {
   closeSheet();
 }
 
-/* --- Kapital: Ein- und Auszahlungen (zählen nicht als Gewinn, gebucht zu Beginn des Tages) --- */
-const newCForm = () => ({ kind: 1, amount: '', note: '', edit: -1 });
+/* --- Kapital: Ein- und Auszahlungen (zählen nicht als Gewinn, gelten ab ihrer Uhrzeit) --- */
+const newCForm = () => ({ kind: 1, amount: '', note: '', m: nowMin(), edit: -1 });
 
 function cashFormHTML() {
   const f = editor.c;
@@ -1990,9 +2071,9 @@ function cashFormHTML() {
         <input id="cAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${esc(f.amount)}" aria-label="Betrag in Euro">
         <span class="cur">€</span>
       </label>
-      <input class="field" id="cNote" type="text" maxlength="200" enterkeyhint="done" placeholder="Notiz / Referenz (optional)" value="${esc(f.note)}" aria-label="Notiz">
+      <div class="trow"><input class="field time" id="cTime" type="time" value="${fmtMin(f.m)}" aria-label="Uhrzeit der Buchung"><input class="field" id="cNote" type="text" maxlength="200" enterkeyhint="done" placeholder="Notiz / Referenz (optional)" value="${esc(f.note)}" aria-label="Notiz"></div>
     </div>
-    <p class="hint" style="margin-top:8px">Zählt nicht als Gewinn · gebucht zu Beginn des Tages, vor den Trades</p>
+    <p class="hint" style="margin-top:8px">Zählt nicht als Gewinn · gilt ab der Uhrzeit für alle späteren Trades (00:00 = vor allen Trades)</p>
   </div>
   <div class="glist" id="cList"></div>
   <p class="gfoot" id="cFoot"></p>`;
@@ -2013,7 +2094,7 @@ function updateCashUI() {
       <div class="grow${f.edit === k ? ' editing' : ''}">
         <span class="gn">${t.cents >= 0 ? ICON.plus : ICON.minus}</span>
         <button class="gbody" data-act="cedit" data-k="${k}" type="button" aria-label="Buchung ${k + 1} bearbeiten">
-          <span class="gl1"><span class="gamt num ${tone(t.cents)}">${money(t.cents, { sign: true })}</span><span class="gnote">${t.cents >= 0 ? 'Einzahlung' : 'Auszahlung'}${t.ts ? ' · erfasst ' + fmtTime(t.ts) : ''}</span></span>
+          <span class="gl1"><span class="gamt num ${tone(t.cents)}">${money(t.cents, { sign: true })}</span><span class="gnote">${t.m != null ? fmtMin(t.m) + ' · ' : ''}${t.cents >= 0 ? 'Einzahlung' : 'Auszahlung'}</span></span>
           ${t.note ? `<span class="gl2">${esc(t.note)}</span>` : ''}
         </button>
         <button class="trash" data-act="cdel" data-k="${k}" type="button" aria-label="Buchung ${k + 1} löschen">${ICON.trash}</button>
@@ -2035,9 +2116,10 @@ function syncCashKind() {
   updateCashUI();
 }
 function resetCashForm() {
-  const a = $('#cAmt'), n = $('#cNote');
+  const a = $('#cAmt'), n = $('#cNote'), tm = $('#cTime');
   if (a) a.value = editor.c.amount;
   if (n) n.value = editor.c.note;
+  if (tm) tm.value = fmtMin(editor.c.m);
   syncCashKind();
 }
 
@@ -2075,7 +2157,7 @@ function cashSave() {
     return;
   }
   const wasEdit = f.edit >= 0;
-  const t = { cents: p.cents * f.kind, note: f.note.trim().slice(0, 200), ts: wasEdit ? (editor.flows[f.edit].ts || Date.now()) : Date.now() };
+  const t = { cents: p.cents * f.kind, note: f.note.trim().slice(0, 200), m: f.m, ts: wasEdit ? (editor.flows[f.edit].ts || Date.now()) : Date.now() };
   const list = editor.flows.slice();
   if (wasEdit) list[f.edit] = t; else list.push(t);
   const bad = cashCheck(list);
@@ -2089,7 +2171,7 @@ function cashSave() {
 function cashEdit(k) {
   const t = editor.flows[k];
   if (!t) return;
-  editor.c = { kind: t.cents >= 0 ? 1 : -1, amount: toInput(t.cents), note: t.note || '', edit: k };
+  editor.c = { kind: t.cents >= 0 ? 1 : -1, amount: toInput(t.cents), note: t.note || '', m: t.m, edit: k };
   resetCashForm();
   const a = $('#cAmt');
   if (a) a.focus({ preventScroll: true });
@@ -2203,6 +2285,8 @@ function bindSheet() {
       return;
     }
     if (t.id === 'gNote') { editor.g.note = t.value; return; }
+    if (t.id === 'gTime') { editor.g.m = parseMin(t.value); updateEditorSummary(); return; }
+    if (t.id === 'cTime') { editor.c.m = parseMin(t.value); updateEditorSummary(); return; }
     if (t.id === 'cAmt') {
       const clean = t.value.replace(/[^\d.,]/g, '');
       if (clean !== t.value) t.value = clean;
@@ -2225,9 +2309,10 @@ function bindSheet() {
       $(`#amtWrap${t.dataset.i}`).classList.remove('err');
       updateEditorSummary();
     } else if (t.dataset.f === 'note') s.note = t.value;
+    else if (t.dataset.f === 'time') { s.m = parseMin(t.value); updateEditorSummary(); }
   });
   sh.addEventListener('keydown', e => {
-    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.target.type === 'time') return;
     e.preventDefault();
     if (e.target.id === 'gAmt') goldAddPosition(); else if (e.target.id === 'gNote') goldSaveTrade(); else if (e.target.id === 'cAmt' || e.target.id === 'cNote') cashSave(); else e.target.blur();
   });
@@ -2860,7 +2945,7 @@ function botPeriod(b, fromN, toN) {
     const d = c.series[i];
     pl += d[b]; n += d[cntKey(b)];
     if (d[cntKey(b)]) tdays++;
-    if (d.before > 0) r *= 1 + d[b] / d.before;
+    r *= d.f[b]; // je Trade: Ergebnis ÷ Kontostand direkt davor (nach Uhrzeit)
   }
   const startBal = c.series[a - c.startN].before;
   return { empty: false, fromN: a, toN: z, pl, n, tdays, startBal, ret: r - 1 };
@@ -2876,7 +2961,7 @@ function botStats(b) {
   c.series.forEach(d => {
     if (d.n < s0) return;
     cum += d[b];
-    if (d.before > 0) r *= 1 + d[b] / d.before;
+    r *= d.f[b]; // je Trade: Ergebnis ÷ Kontostand direkt davor (nach Uhrzeit)
     if (cum > peak) peak = cum;
     if (cum - peak < maxDD.cents) maxDD = { cents: cum - peak, date: d.iso };
     curve.push({ iso: d.iso, cum, day: d[b], n: d[cntKey(b)] });
@@ -3067,7 +3152,7 @@ function renderBotDetail(b) {
       <div class="card-head"><div><h2>Zeiträume</h2><p>${name} allein</p></div></div>
       <table class="btable"><tr><th></th><th>Gewinn</th><th>Rendite</th><th>Trades</th></tr>${pRows}</table>
     </article>
-    <p class="footnote">Rendite zeitgewichtet: jedes Tagesergebnis von ${name} ÷ Kontostand des Tages, verkettet ab ${fmtDate(fromDayNum(S.s0))}. Ein- und Auszahlungen zählen nicht als Gewinn.${b === 'gold' ? ` Ein Trade besteht aus mehreren Positionen; Gewinn = Summe der MetaTrader-Ergebnisse minus ${money(state.settings.bots.goldFeeCents)} Gebühr je Position.` : ''}</p>`;
+    <p class="footnote">Rendite zeitgewichtet: jeder Trade von ${name} ÷ Kontostand direkt vor dem Trade (Reihenfolge nach Uhrzeit, also inkl. der Gewinne des anderen Bots davor), verkettet ab ${fmtDate(fromDayNum(S.s0))}. Ein- und Auszahlungen zählen nicht als Gewinn.${b === 'gold' ? ` Ein Trade besteht aus mehreren Positionen; Gewinn = Summe der MetaTrader-Ergebnisse minus ${money(state.settings.bots.goldFeeCents)} Gebühr je Position.` : ''}</p>`;
 
   if (!S.n) { emptyChart($('#chBot')); emptyChart($('#chBotDays')); return; }
   lineChart($('#chBot'), {
@@ -3099,9 +3184,9 @@ function buildExport() {
       .sort((a, b) => (a.date < b.date ? -1 : 1))
       .map(d => ({
         date: d.date,
-        trades: d.trades.map(t => ({ type: t.type, amount: t.cents / 100, note: t.note || '' })),
-        gold: (d.gold || []).map(g => ({ positions: g.pos.map(c => c / 100), fee: g.fee / 100, amount: g.cents / 100, note: g.note || '', ...(g.ts ? { ts: g.ts } : {}) })),
-        flows: (d.flows || []).map(f => ({ amount: f.cents / 100, note: f.note || '', ...(f.ts ? { ts: f.ts } : {}) }))
+        trades: d.trades.map(t => ({ type: t.type, amount: t.cents / 100, note: t.note || '', ...(t.m != null ? { time: fmtMin(t.m) } : {}), ...(t.ts ? { ts: t.ts } : {}) })),
+        gold: (d.gold || []).map(g => ({ positions: g.pos.map(c => c / 100), fee: g.fee / 100, amount: g.cents / 100, note: g.note || '', ...(g.m != null ? { time: fmtMin(g.m) } : {}), ...(g.ts ? { ts: g.ts } : {}) })),
+        flows: (d.flows || []).map(f => ({ amount: f.cents / 100, note: f.note || '', ...(f.m != null ? { time: fmtMin(f.m) } : {}), ...(f.ts ? { ts: f.ts } : {}) }))
       }))
   };
 }
@@ -3154,12 +3239,13 @@ function parseExport(obj) {
       if (Number.isFinite(t.cents)) cents = Math.round(t.cents);
       else if (Number.isFinite(Number(t.amount)) && t.amount !== '' && t.amount !== null) cents = Math.round(Number(t.amount) * 100);
       else throw new Error(`${fmtDate(d.date)}, Trade ${j + 1}: ungültiger Betrag.`);
-      return { type, cents: cents || 0, note: typeof t.note === 'string' ? t.note.slice(0, 500) : '' };
+      return { type, cents: cents || 0, note: typeof t.note === 'string' ? t.note.slice(0, 500) : '', m: parseMin(t.time), ts: Number.isFinite(t.ts) ? t.ts : 0 };
     });
     const gold = (Array.isArray(d.gold) ? d.gold : []).map((g, j) => {
       const where = `${fmtDate(d.date)}, Gold-Trade ${j + 1}`;
       const num = v => v !== '' && v !== null && v !== undefined && Number.isFinite(Number(v));
-      const base = { note: g && typeof g.note === 'string' ? g.note.slice(0, 200) : '', ts: g && Number.isFinite(g.ts) ? g.ts : 0 };
+      const gts = g && Number.isFinite(g.ts) ? g.ts : 0;
+      const base = { note: g && typeof g.note === 'string' ? g.note.slice(0, 200) : '', m: g && typeof g.time === 'string' ? parseMin(g.time) : minFromTs(gts), ts: gts };
       if (g && Array.isArray(g.positions)) {
         if (!g.positions.length || g.positions.length > MAX_POS || !g.positions.every(num)) throw new Error(`${where}: ungültige Positionen.`);
         const pos = g.positions.map(v => Math.round(Number(v) * 100) || 0);
@@ -3176,7 +3262,7 @@ function parseExport(obj) {
     const flows = (Array.isArray(d.flows) ? d.flows : []).map((f, j) => {
       const v = f && f.amount !== '' && f.amount !== null ? Number(f.amount) : NaN;
       if (!Number.isFinite(v) || Math.round(v * 100) === 0) throw new Error(`${fmtDate(d.date)}, Ein-/Auszahlung ${j + 1}: ungültiger Betrag.`);
-      return { cents: Math.round(v * 100), note: typeof f.note === 'string' ? f.note.slice(0, 200) : '', ts: Number.isFinite(f.ts) ? f.ts : 0 };
+      return { cents: Math.round(v * 100), note: typeof f.note === 'string' ? f.note.slice(0, 200) : '', m: typeof f.time === 'string' ? parseMin(f.time) : 0, ts: Number.isFinite(f.ts) ? f.ts : 0 };
     });
     return { date: d.date, trades, gold, flows, updatedAt: Date.now() };
   }).filter(d => d.trades.length || d.gold.length || d.flows.length);
