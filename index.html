@@ -56,6 +56,7 @@
   --neg-soft:rgba(255,93,93,.14);
   --up:#60a5fa;
   --down:#b49cfb;
+  --gold:#eab64a;
   --c-none:#151b27;
   --c-flat-bg:#1d2433;  --c-flat-fg:#aab3c5;
   --c-win1-bg:rgba(47,213,115,.17); --c-win1-fg:#7debaa;
@@ -87,6 +88,7 @@
   --neg-soft:rgba(220,47,47,.1);
   --up:#2563eb;
   --down:#7c3aed;
+  --gold:#b7791f;
   --c-none:#eceff5;
   --c-flat-bg:#e1e6ee;  --c-flat-fg:#475569;
   --c-win1-bg:#d5f5e1;  --c-win1-fg:#0f6b36;
@@ -136,7 +138,15 @@ h1,h2,h3,h4,p{margin:0}
 .view-head h1{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
 .view-head p{color:var(--muted);font-size:13px;margin-top:3px}
 .brand{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
-.brand i{width:7px;height:7px;border-radius:50%;background:var(--pos);box-shadow:0 0 0 4px var(--pos-soft)}
+.brand i{width:7px;height:7px;border-radius:50%;background:var(--pos);box-shadow:0 0 0 4px var(--pos-soft);transition:background .2s}
+.brand .bsync{cursor:pointer;letter-spacing:.04em;white-space:nowrap}
+body[data-sync="pending"] .brand i{background:var(--gold);box-shadow:0 0 0 4px rgba(234,182,74,.16);animation:syncPulse 1s ease-in-out infinite alternate}
+body[data-sync="error"] .brand i{background:var(--neg);box-shadow:0 0 0 4px var(--neg-soft)}
+body[data-sync="error"] .brand .bsync{color:var(--neg)}
+body[data-sync="offline"] .brand i{background:var(--faint);box-shadow:none}
+@keyframes syncPulse{from{opacity:1}to{opacity:.35}}
+@media (prefers-reduced-motion:reduce){body[data-sync="pending"] .brand i{animation:none}}
+#syncGroup .btn .ico{margin-right:6px}
 
 .stack{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .card{
@@ -226,6 +236,10 @@ h1,h2,h3,h4,p{margin:0}
 .cell .v{font-size:10.5px;font-weight:760;text-align:center;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;line-height:1}
 .cell .dots{position:absolute;top:6px;right:5px;display:flex;gap:2.5px}
 .cell .dots i{width:4.5px;height:4.5px;border-radius:50%;background:currentColor;opacity:.85}
+.cell .dots i.g{background:var(--gold);opacity:1;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.cell .dots i.f{background:transparent;box-shadow:inset 0 0 0 1.4px currentColor;opacity:1}
+.grow .gn .ico{width:16px;height:16px;color:var(--muted)}
+.sheet-tabs button{padding:0 4px;white-space:nowrap;overflow:hidden}
 .cell.today{box-shadow:inset 0 0 0 2px var(--accent)}
 .cell.today .d{color:var(--accent)}
 .cell.flat{background:var(--c-flat-bg);color:var(--c-flat-fg)}
@@ -268,6 +282,61 @@ h1,h2,h3,h4,p{margin:0}
 .type-badge{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
 .type-badge.up{background:color-mix(in srgb,var(--up) 16%,transparent);color:var(--up)}
 .type-badge.down{background:color-mix(in srgb,var(--down) 16%,transparent);color:var(--down)}
+/* --- Bots --- */
+.bdot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none;margin-right:6px;vertical-align:1px}
+.type-badge.bot{font-weight:800;font-size:15px}
+.type-badge.btc{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.type-badge.gold{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold)}
+.type-badge.all{background:var(--card-2);color:var(--muted)}
+.bot-row{width:100%;text-align:left}
+button.bot-row:active{opacity:.7}
+.type-row.total{border-top:1.5px solid var(--line-2)}
+.bot-split{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.bot-split>span{display:inline-flex;align-items:center;white-space:nowrap}
+.bot-split b{margin-left:5px;font-weight:750}
+.bot-seg{position:sticky;top:calc(var(--safe-t) + 6px);z-index:6;box-shadow:0 6px 18px -10px rgba(0,0,0,.5)}
+.bot-seg button{font-size:13.5px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btable{width:100%;border-collapse:collapse;font-size:13.5px}
+.btable th,.btable td{padding:9px 3px;border-top:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:top}
+.btable th{font-size:11.5px;color:var(--muted);font-weight:650;border-top:0;padding-top:0}
+.btable td:first-child,.btable th:first-child{text-align:left;color:var(--muted);font-weight:600;font-size:12.5px}
+.btable td b{font-weight:750}
+.btable td small{display:block;font-size:11px;font-weight:600;margin-top:1px}
+.day-split{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);margin:-4px 0 12px}
+.day-split:empty{display:none}
+.day-split span{display:inline-flex;align-items:center}
+.day-split b{margin-left:5px}
+.sheet-tabs{margin-bottom:12px}
+.sheet-tabs button{font-size:14px}
+.sheet-tabs .cnt{font-size:11px;font-weight:800;min-width:18px;height:18px;line-height:18px;border-radius:9px;padding:0 5px;margin-left:6px;background:var(--card-3);color:var(--muted)}
+.sheet-tabs .cnt:empty{display:none}
+.hint{font-size:12px;color:var(--faint);margin:2px 2px 0}
+.glist{margin:2px 0 0}
+.grow{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 4px;border-top:1px solid var(--line);border-radius:10px}
+.grow:first-child{border-top:0}
+.grow.editing{background:var(--accent-soft)}
+.grow .gn{font-size:12px;color:var(--faint);text-align:center}
+.gbody{display:grid;gap:2px;min-height:48px;padding:4px 0;text-align:left;min-width:0;align-content:center}
+.gbody .gl1{display:flex;align-items:baseline;gap:10px;min-width:0}
+.gbody .gamt{font-weight:760;font-size:15.5px;white-space:nowrap}
+.gbody .gnote{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.gbody .gl2{font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbody .gl2 i{font-style:normal;color:var(--muted)}
+.gchips{display:flex;flex-wrap:wrap;gap:6px}
+.gchips:empty{display:none}
+.gchip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px 0 12px;border-radius:999px;background:var(--card-3);font-weight:750;font-size:14px}
+.gchip span{color:var(--faint);font-weight:600;font-size:15px}
+.gchip.pos{background:var(--pos-soft)}.gchip.neg{background:var(--neg-soft)}
+.gcalc{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);padding:2px 2px 0}
+.gcalc b{font-weight:750;margin-left:3px}
+.bcnt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:rgba(255,255,255,.25);font-size:12.5px;font-weight:800;margin-left:2px}
+.sheet-foot .btn{flex:1;white-space:nowrap;padding:0 12px}
+.sheet-foot .btn.primary{flex:1.4}
+.toast.top{bottom:auto;top:calc(var(--safe-t) + 14px)}
+.grow .trash{width:38px;height:38px}
+.gfoot{font-size:12.5px;color:var(--muted);text-align:center;margin:12px 0 2px}
+.row-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.flabel{display:grid;gap:6px;font-size:12.5px;color:var(--muted);font-weight:650}
 .type-row h4{font-size:15px;font-weight:720}
 .type-row p{font-size:12px;color:var(--muted);margin-top:1px}
 .type-row .pl{font-size:17px;text-align:right}
@@ -412,12 +481,12 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
    ========================================================= */
 .tabbar{
   position:fixed;left:0;right:0;bottom:0;z-index:40;
-  display:grid;grid-template-columns:repeat(5,1fr);
+  display:grid;grid-template-columns:repeat(6,1fr);
   padding:6px calc(8px + var(--safe-r)) calc(6px + var(--safe-b)) calc(8px + var(--safe-l));
   background:var(--bar-bg);border-top:1px solid var(--line);
   -webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);
 }
-.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;font-size:10.5px;font-weight:650;color:var(--faint);transition:color .2s}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;font-size:10px;min-width:0;font-weight:650;color:var(--faint);transition:color .2s}
 .tab .ico{width:25px;height:25px;transition:transform .25s var(--ease)}
 .tab.active{color:var(--accent)}
 .tab.active .ico{transform:translateY(-1px) scale(1.06)}
@@ -432,7 +501,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .fab:active{transform:scale(.94)}
 .fab.hide{opacity:0;transform:translateY(20px) scale(.9);pointer-events:none}
 @media (min-width:900px){
-  .tabbar{left:50%;right:auto;transform:translateX(-50%);bottom:16px;width:560px;border-radius:22px;border:1px solid var(--line);padding:6px;box-shadow:var(--shadow)}
+  .tabbar{left:50%;right:auto;transform:translateX(-50%);bottom:16px;width:660px;border-radius:22px;border:1px solid var(--line);padding:6px;box-shadow:var(--shadow)}
   .fab{bottom:28px;right:28px}
   .app{padding-bottom:120px}
 }
@@ -585,9 +654,26 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
     <div class="pgrid reveal" id="periods"></div>
     <div class="section-label">Benutzerdefiniert</div>
     <div class="pgrid"><div id="customCard"></div></div>
-    <div class="section-label">Nach Trade-Typ</div>
+    <div class="section-label" id="typeLabel">Nach Trade-Typ</div>
     <article class="card" id="typeCard"></article>
-    <p class="footnote">Rendite eines Zeitraums = Gewinn/Verlust ÷ Kontostand zu Beginn des Zeitraums. Zeiträume werden auf Startdatum bis heute begrenzt. Handelstage = Tage mit mindestens einem Trade.</p>
+    <p class="footnote">Rendite zeitgewichtet: jedes Tagesergebnis wird auf den Kontostand des Tages bezogen und verkettet – Ein- und Auszahlungen zählen nicht als Gewinn. Zeiträume werden auf Startdatum bis heute begrenzt. Handelstage = Tage mit mindestens einem Trade.</p>
+  </section>
+
+  <!-- ===================== BOTS ===================== -->
+  <section class="view" id="view-bots" aria-label="Bots">
+    <header class="view-head">
+      <div>
+        <div class="brand"><i></i>Bot Journal</div>
+        <h1>Bots</h1>
+        <p>Beide Bots laufen auf demselben Kapital</p>
+      </div>
+    </header>
+    <div class="seg bot-seg" id="botSeg" role="tablist">
+      <button type="button" data-bot="all">Vergleich</button>
+      <button type="button" data-bot="btc"></button>
+      <button type="button" data-bot="gold"></button>
+    </div>
+    <div class="stack reveal" id="botsBody" style="margin-top:14px"></div>
   </section>
 
   <!-- ===================== DIAGRAMME ===================== -->
@@ -657,7 +743,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
         <div class="group" id="costPlans"></div>
       </div>
     </div>
-    <p class="footnote net-wrap" style="display:block">Die Kosten werden von einem separaten Konto bezahlt und verändern den Bot-Kontostand, den Kalender und die übrigen Auswertungen nicht. Netto-Gewinn = Trading-Gewinn − Kosten. Netto-Rendite = Netto-Gewinn ÷ Startkapital. Monats-% beziehen sich auf den Bot-Kontostand zu Monatsbeginn.</p>
+    <p class="footnote net-wrap" style="display:block">Die Kosten werden von einem separaten Konto bezahlt und verändern den Bot-Kontostand, den Kalender und die übrigen Auswertungen nicht. Netto-Gewinn = Trading-Gewinn − Kosten. Netto-Rendite = Netto-Gewinn ÷ eingesetztem Kapital (Start + Einzahlungen − Auszahlungen). Monats-% beziehen sich auf den Bot-Kontostand zu Monatsbeginn.</p>
   </section>
 
   <!-- ===================== DATEN ===================== -->
@@ -679,6 +765,12 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
       <div class="storage-info" id="storageInfo"></div>
       <p class="footnote" id="persistNote" style="margin:12px 2px 0"></p>
     </article>
+
+    <div class="section-label">Online-Sync (Handy &amp; PC)</div>
+    <div class="group" id="syncGroup"></div>
+
+    <div class="section-label">Ein- und Auszahlungen</div>
+    <div class="group" id="cashOverview"></div>
 
     <div class="section-label">Import &amp; Export</div>
     <div class="group">
@@ -713,6 +805,19 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
         <input class="field" type="text" inputmode="decimal" id="setStrong" autocomplete="off">
       </div>
       <div class="setting">
+        <div class="row-2">
+          <label class="flabel" for="setBtcName">Name Bot 1<input class="field" type="text" id="setBtcName" maxlength="20" autocomplete="off"></label>
+          <label class="flabel" for="setGoldName">Name Bot 2<input class="field" type="text" id="setGoldName" maxlength="20" autocomplete="off"></label>
+        </div>
+      </div>
+      <div class="setting">
+        <div class="row-2">
+          <label class="flabel" for="setGoldStart">Start Bot 2<input class="field" type="date" id="setGoldStart"></label>
+          <label class="flabel" for="setGoldFee">Gebühr je Position Bot 2 (€)<input class="field" type="text" inputmode="decimal" id="setGoldFee" autocomplete="off"></label>
+        </div>
+        <p class="footnote" style="margin:4px 0 0">Wird von jedem eingetragenen Ergebnis (wie in MetaTrader, vor Gebühr) abgezogen. Eine Änderung gilt für neu erfasste Trades.</p>
+      </div>
+      <div class="setting">
         <label>Darstellung</label>
         <div class="seg" id="themeSeg">
           <button type="button" data-theme="dark">Dunkel</button>
@@ -732,7 +837,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
         <span class="rt"><b>Alle Daten zurücksetzen</b><span>Löscht alle Trades und setzt Einstellungen zurück</span></span>
       </button>
     </div>
-    <p class="about">Alle Daten bleiben ausschließlich auf diesem Gerät (IndexedDB).<br>Keine Cloud, kein Konto, kein Tracking.</p>
+    <p class="about" id="aboutText">Alle Daten bleiben ausschließlich auf diesem Gerät (IndexedDB).<br>Keine Cloud, kein Konto, kein Tracking.</p>
   </section>
 </div>
 
@@ -747,6 +852,9 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   </button>
   <button class="tab" data-view="stats" type="button">
     <svg class="ico" viewBox="0 0 24 24"><path d="M5 20V12M10 20V5M15 20v-9M20 20V8"/></svg>Auswertung
+  </button>
+  <button class="tab" data-view="bots" type="button">
+    <svg class="ico" viewBox="0 0 24 24"><rect x="4.5" y="8" width="15" height="11.5" rx="3.5"/><path d="M12 4.5V8M9.2 13.2v.6M14.8 13.2v.6M2.5 12.5v3M21.5 12.5v3"/><circle cx="12" cy="3.6" r="1.1"/></svg>Bots
   </button>
   <button class="tab" data-view="charts" type="button">
     <svg class="ico" viewBox="0 0 24 24"><path d="M3.5 17.5 9 12l3.5 3.5L20.5 7"/><path d="M15.5 7h5v5"/></svg>Diagramme
@@ -777,7 +885,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 /* =========================================================
    KONFIGURATION
    ========================================================= */
-const APP = { name: 'Bot Journal', dbName: 'bot-journal', dbVersion: 1, exportVersion: 1 };
+const APP = { name: 'Bot Journal', dbName: 'bot-journal', dbVersion: 1, exportVersion: 2 };
 const DEFAULT_SETTINGS = Object.freeze({
   startDate: '2026-10-22',      // Startdatum
   startCapitalCents: 100000,    // 1.000,00 € in Cent
@@ -785,10 +893,14 @@ const DEFAULT_SETTINGS = Object.freeze({
   theme: 'dark',                // dark | light | system
   // Laufende Kosten (separates Konto): ab "from" monatlich "cents" am Tag "day".
   // Mehrere Einträge = Preisänderungen; jeder gilt bis zum nächsten "from".
-  costs: [{ from: '2026-10-21', cents: 3240, day: 21 }]
+  costs: [{ from: '2026-10-21', cents: 3240, day: 21 }],
+  // Bot 1 (BTC, max. 2 Trades/Tag) und Bot 2 (Gold, beliebig viele Trades) laufen auf demselben Kapital
+  bots: { btcName: 'BTC-Bot', goldName: 'Gold-Bot', goldStart: '2026-11-30', goldFeeCents: 10 }
 });
 const ANNUAL_MIN_DAYS = 30;     // Annualisierte Rendite erst ab 30 Kalendertagen anzeigen
-const MAX_TRADES = 2;           // max. Trades pro Kalendertag
+const MAX_TRADES = 2;           // max. Trades pro Kalendertag (BTC-Bot)
+const MAX_GOLD = 300;           // Sicherheitsgrenze Gold-Trades pro Tag
+const MAX_POS = 50;             // max. Positionen je Gold-Trade
 const MAX_BACKUPS = 12;         // Anzahl lokaler Backups
 const TYPE_LABEL = { up: 'Upstream', down: 'Downstream' };
 const MINUS = '−';
@@ -808,6 +920,7 @@ const ls = {
 };
 
 const ICON = {
+  cloud: '<svg class="ico sm" viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.4 9.6 4.5 4.5 0 0 0 7 18.5Z"/></svg>',
   up: '<svg class="ico sm" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>',
   down: '<svg class="ico sm" viewBox="0 0 24 24"><path d="M7 7l10 10M17 8v9H8"/></svg>',
   plus: '<svg class="ico sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
@@ -815,6 +928,7 @@ const ICON = {
   trash: '<svg class="ico sm" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
   check: '<svg class="ico sm" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   alert: '<svg class="ico sm" viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>',
+  minus: '<svg class="ico sm" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
   restore: '<svg class="ico sm" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.5H8"/><path d="M12 8v4l3 2"/></svg>',
   euro: '<svg class="ico sm" viewBox="0 0 24 24"><path d="M17.5 6.5A7 7 0 1 0 17.5 17.5"/><path d="M4.5 10h9M4.5 14h9"/></svg>',
   save: '<svg class="ico sm" viewBox="0 0 24 24"><path d="M5 4h11l3 3v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4Z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>'
@@ -998,7 +1112,8 @@ const DB = {
    ========================================================= */
 const state = {
   settings: { ...DEFAULT_SETTINGS },
-  days: new Map(),          // 'YYYY-MM-DD' → { date, trades:[{type, cents, note}], updatedAt }
+  days: new Map(),          // 'YYYY-MM-DD' → { date, trades:[{type, cents, note}] (BTC), gold:[{pos:[cents…], fee, cents(netto), note, ts}], updatedAt }
+  botView: ls.get('bj.botView', 'all'),
   view: 'calendar',
   month: null,              // { y, m } (m 0-basiert)
   calc: null,
@@ -1015,13 +1130,38 @@ function cleanTrades(list) {
   }));
 }
 
+/** Netto eines Gold-Trades = Summe der Positionen − Gebühr je Position */
+const goldNet = (pos, fee) => pos.reduce((a, c) => a + c, 0) - pos.length * fee;
+
+/**
+ * Gold-Trade: { pos:[Ergebnis je Position in Cent, vor Gebühr], fee:Gebühr je Position, cents:netto, note, ts }
+ * Ältere Einträge ohne Positionen (bereits netto erfasst) → 1 Position, Gebühr 0.
+ */
+function cleanGold(list) {
+  return (Array.isArray(list) ? list : []).filter(Boolean).slice(0, MAX_GOLD).map(t => {
+    const hasPos = Array.isArray(t.pos) && t.pos.length;
+    const pos = hasPos ? t.pos.slice(0, MAX_POS).map(x => Math.round(Number(x) || 0) || 0) : [Math.round(Number(t.cents) || 0) || 0];
+    const fee = hasPos && Number.isFinite(t.fee) ? Math.max(0, Math.round(t.fee)) : 0;
+    return { pos, fee, cents: goldNet(pos, fee), note: typeof t.note === 'string' ? t.note.slice(0, 200) : '', ts: Number.isFinite(t.ts) ? t.ts : 0 };
+  });
+}
+
+/** Ein-/Auszahlungen eines Tages: { cents (+ Einzahlung / − Auszahlung), note, ts } */
+function cleanFlows(list) {
+  return (Array.isArray(list) ? list : [])
+    .filter(f => f && Number.isFinite(Number(f.cents)) && Math.round(Number(f.cents)) !== 0)
+    .slice(0, 50)
+    .map(f => ({ cents: Math.round(Number(f.cents)), note: typeof f.note === 'string' ? f.note.slice(0, 200) : '', ts: Number.isFinite(f.ts) ? f.ts : 0 }));
+}
+
 async function loadAll() {
   const [days, meta] = await Promise.all([DB.getAll('days'), DB.getAll('meta')]);
   state.days = new Map();
-  days.forEach(d => { if (isISODate(d.date)) state.days.set(d.date, { date: d.date, trades: cleanTrades(d.trades), updatedAt: d.updatedAt || 0 }); });
+  days.forEach(d => { if (isISODate(d.date)) state.days.set(d.date, { date: d.date, trades: cleanTrades(d.trades), gold: cleanGold(d.gold), flows: cleanFlows(d.flows), updatedAt: d.updatedAt || 0 }); });
   const s = meta.find(m => m.key === 'settings');
   state.settings = { ...DEFAULT_SETTINGS, ...(s ? s.value : {}) };
   state.settings.costs = cleanCosts(state.settings.costs);
+  state.settings.bots = { ...DEFAULT_SETTINGS.bots, ...(state.settings.bots || {}) };
 }
 
 /** Kostenpläne bereinigen und nach Startdatum sortieren */
@@ -1035,18 +1175,30 @@ function cleanCosts(list) {
     .sort((a, b) => (a.from < b.from ? -1 : 1));
 }
 
-async function saveDay(date, trades) {
-  if (trades.length) {
-    const rec = { date, trades: cleanTrades(trades), updatedAt: Date.now() };
+/** Speichert einen Tag; nur übergebene Teile (BTC-Trades / Gold-Trades) werden ersetzt */
+async function saveDay(date, { trades, gold, flows } = {}) {
+  const old = state.days.get(date) || { trades: [], gold: [], flows: [] };
+  const t = trades !== undefined ? cleanTrades(trades) : old.trades;
+  const g = gold !== undefined ? cleanGold(gold) : (old.gold || []);
+  const f = flows !== undefined ? cleanFlows(flows) : (old.flows || []);
+  if (t.length || g.length || f.length) {
+    const rec = { date, trades: t, gold: g, flows: f, updatedAt: Date.now() };
     await DB.put('days', rec);
     state.days.set(date, rec);
+    syncNoteSaved(date);
   } else {
     await DB.del('days', date);
     state.days.delete(date);
+    syncNoteDeleted(date);
   }
   requestPersist();
+  syncTouched();
 }
-async function saveSettings() { await DB.put('meta', { key: 'settings', value: state.settings }); }
+async function saveSettings() {
+  state.settings.syncAt = Date.now();
+  await DB.put('meta', { key: 'settings', value: state.settings });
+  syncTouched();
+}
 
 let persistAsked = false;
 function requestPersist() {
@@ -1071,10 +1223,14 @@ function compute() {
   for (const k of state.days.keys()) lastDataN = Math.max(lastDataN, toDayNum(k));
   const endN = Math.max(todayN, lastDataN);
   const start = s.startCapitalCents;
+  // Start Gold-Bot: Einstellung bzw. frühester erfasster Gold-Trade
+  let firstGoldN = Infinity;
+  for (const [k, r] of state.days) if (r.gold && r.gold.length) firstGoldN = Math.min(firstGoldN, toDayNum(k));
+  const goldStartN = Math.max(startN, Math.min(toDayNum(s.bots.goldStart), firstGoldN));
 
   const series = [];
   const idx = new Map();
-  let bal = start, peak = start;
+  let bal = start, idxV = 1, peakIdx = 1, cumPl = 0, deposits = 0, withdrawals = 0;
   let ath = { cents: start, date: null };
   let maxDD = { pct: 0, cents: 0, date: null };
   let trades = 0, tradingDays = 0, winDays = 0, lossDays = 0;
@@ -1085,25 +1241,37 @@ function compute() {
     const iso = fromDayNum(n);
     const rec = state.days.get(iso);
     const list = rec ? rec.trades : [];
-    const sum = list.reduce((a, t) => a + t.cents, 0);
+    const gl = rec && rec.gold ? rec.gold : [];
+    const btc = list.reduce((a, t) => a + t.cents, 0);
+    const gold = gl.reduce((a, t) => a + t.cents, 0);
+    const sum = btc + gold;
+    const fl = rec && rec.flows ? rec.flows : [];
+    const flow = fl.reduce((a, f) => a + f.cents, 0);
+    fl.forEach(f => { if (f.cents > 0) deposits += f.cents; else withdrawals -= f.cents; });
+    const startB = bal;
+    bal += flow;                                   // Ein-/Auszahlungen zu Beginn des Tages
     const before = bal;
+    const idxBefore = idxV;
+    if (before > 0) idxV *= 1 + sum / before;      // zeitgewichtete Rendite (Index)
     bal += sum;
-    if (bal > peak) peak = bal;
-    if (bal > ath.cents) ath = { cents: bal, date: iso };
-    const dd = bal - peak;
-    const ddPct = peak > 0 ? dd / peak : 0;
-    if (ddPct < maxDD.pct) maxDD = { pct: ddPct, cents: dd, date: iso };
-    const traded = list.length > 0;
+    cumPl += sum;
+    // Allzeithoch = Kontostand am Tag des Performance-Hochs (Ein-/Auszahlungen erzeugen kein neues Hoch)
+    if (idxV > peakIdx + 1e-12 || (flow && idxV >= peakIdx - 1e-12)) ath = { cents: bal, date: iso };
+    if (idxV > peakIdx) peakIdx = idxV;
+    const ddPct = peakIdx > 0 ? idxV / peakIdx - 1 : 0;   // Drawdown auf Basis der Performance, nicht des Kontostands
+    const dd = Math.round(ddPct * bal);
+    if (ddPct < maxDD.pct - 1e-12) maxDD = { pct: ddPct, cents: dd, date: iso };
+    const traded = list.length + gl.length > 0;
     if (traded) {
       tradingDays++;
-      trades += list.length;
+      trades += list.length + gl.length;
       if (sum > 0) winDays++; else if (sum < 0) lossDays++;
       if (!bestDay || sum > bestDay.sum) bestDay = { iso, sum };
       if (!worstDay || sum < worstDay.sum) worstDay = { iso, sum };
       list.forEach(t => { const b = byType[t.type]; b.n++; b.sum += t.cents; if (t.cents > 0) b.wins++; });
     }
     idx.set(iso, series.length);
-    series.push({ n, iso, before, sum, after: bal, count: list.length, traded, peak, dd, ddPct });
+    series.push({ n, iso, startB, flow, before, sum, btc, gold, nB: list.length, nG: gl.length, after: bal, count: list.length + gl.length, traded, idxBefore, idx: idxV, cumPl, dd, ddPct });
   }
 
   // Monate
@@ -1112,10 +1280,11 @@ function compute() {
   series.forEach(d => {
     const key = d.iso.slice(0, 7);
     let m = mMap.get(key);
-    if (!m) { m = { key, startBal: d.before, pl: 0, trades: 0, tdays: 0, endBal: d.before }; mMap.set(key, m); months.push(m); }
+    if (!m) { m = { key, startBal: d.before, pl: 0, btc: 0, gold: 0, flow: 0, trades: 0, tdays: 0, endBal: d.before, idxStart: d.idxBefore, idxEnd: d.idx }; mMap.set(key, m); months.push(m); }
+    m.btc += d.btc; m.gold += d.gold; m.flow += d.flow; m.idxEnd = d.idx;
     m.pl += d.sum; m.trades += d.count; if (d.traded) m.tdays++; m.endBal = d.after;
   });
-  months.forEach(m => { m.ret = m.startBal > 0 ? m.pl / m.startBal : null; });
+  months.forEach(m => { m.ret = m.idxStart > 0 ? m.idxEnd / m.idxStart - 1 : null; });
 
   // Kalenderwochen (ISO)
   const weeks = [];
@@ -1124,30 +1293,32 @@ function compute() {
     const w = isoWeek(d.n);
     const key = `${w.year}-W${pad(w.week)}`;
     let o = wMap.get(key);
-    if (!o) { o = { key, year: w.year, week: w.week, monday: w.monday, startBal: d.before, pl: 0, trades: 0, tdays: 0 }; wMap.set(key, o); weeks.push(o); }
+    if (!o) { o = { key, year: w.year, week: w.week, monday: w.monday, startBal: d.before, pl: 0, trades: 0, tdays: 0, idxStart: d.idxBefore, idxEnd: d.idx }; wMap.set(key, o); weeks.push(o); }
+    o.idxEnd = d.idx;
     o.pl += d.sum; o.trades += d.count; if (d.traded) o.tdays++;
   });
-  weeks.forEach(w => { w.ret = w.startBal > 0 ? w.pl / w.startBal : null; });
+  weeks.forEach(w => { w.ret = w.idxStart > 0 ? w.idxEnd / w.idxStart - 1 : null; });
   const tradedWeeks = weeks.filter(w => w.trades > 0);
   const bestWeek = tradedWeeks.reduce((a, w) => (!a || w.pl > a.pl ? w : a), null);
   const worstWeek = tradedWeeks.reduce((a, w) => (!a || w.pl < a.pl ? w : a), null);
 
   const last = series[series.length - 1];
   const nDays = series.length;
-  const ratio = start > 0 ? bal / start : 0;
   let cagr = null;
-  if (nDays >= ANNUAL_MIN_DAYS && start > 0) cagr = ratio <= 0 ? -1 : Math.pow(ratio, 365 / nDays) - 1;
+  if (nDays >= ANNUAL_MIN_DAYS) cagr = idxV <= 0 ? -1 : Math.pow(idxV, 365 / nDays) - 1;
 
   state.calc = {
     startN, endN, todayN, start, series, idx, months, weeks,
     balance: bal,
-    pl: bal - start,
-    ret: start > 0 ? (bal - start) / start : null,
+    pl: cumPl,                                 // Trading-Gewinn (ohne Ein-/Auszahlungen)
+    ret: idxV - 1,                             // zeitgewichtete Rendite
+    deposits, withdrawals, invested: start + deposits - withdrawals,
     cagr, nDays, trades, tradingDays, winDays, lossDays,
     winRate: tradingDays ? winDays / tradingDays : null,
     bestDay, worstDay, bestWeek, worstWeek,
     curDD: last ? { cents: last.dd, pct: last.ddPct } : { cents: 0, pct: 0 },
-    maxDD, ath, byType
+    maxDD, ath, byType,
+    goldStartN, goldActive: goldStartN <= todayN || firstGoldN < Infinity
   };
   return state.calc;
 }
@@ -1190,14 +1361,14 @@ function computeNet() {
   const preCost = cum;
   const daily = c.series.map(d => {
     cum += byDay.get(d.n) || 0;
-    const g = d.after - c.start;
+    const g = d.cumPl;
     return { iso: d.iso, gross: g, cost: cum, net: g - cum, charge: byDay.get(d.n) || 0 };
   });
 
   // Netto-Rendite p.a. (gleiche Regel wie brutto: erst ab ANNUAL_MIN_DAYS)
   let cagr = null;
-  const ratio = c.start > 0 ? (c.start + net) / c.start : 0;
-  if (c.nDays >= ANNUAL_MIN_DAYS && c.start > 0) cagr = ratio <= 0 ? -1 : Math.pow(ratio, 365 / c.nDays) - 1;
+  const ratio = c.invested > 0 ? (c.invested + net) / c.invested : 0;
+  if (c.nDays >= ANNUAL_MIN_DAYS && c.invested > 0) cagr = ratio <= 0 ? -1 : Math.pow(ratio, 365 / c.nDays) - 1;
 
   // Laufender Abrechnungszeitraum: letzte Abbuchung bis Tag vor der nächsten
   let period = null;
@@ -1221,7 +1392,7 @@ function computeNet() {
   state.net = {
     total, gross, net, cagr, next, period, months, daily, preCost,
     count: past.length,
-    ret: c.start > 0 ? net / c.start : null,
+    ret: c.invested > 0 ? net / c.invested : null,
     share: gross > 0 ? total / gross : null
   };
   return state.net;
@@ -1236,7 +1407,9 @@ function periodStats(fromN, toN) {
   let pl = 0, trades = 0, tdays = 0, wins = 0;
   for (let i = i0; i <= i1; i++) { const d = c.series[i]; pl += d.sum; trades += d.count; if (d.traded) { tdays++; if (d.sum > 0) wins++; } }
   const startBal = c.series[i0].before;
-  return { empty: false, fromN: a, toN: b, pl, trades, tdays, wins, startBal, endBal: c.series[i1].after, ret: startBal > 0 ? pl / startBal : null };
+  let flow = 0;
+  for (let i = i0; i <= i1; i++) flow += c.series[i].flow;
+  return { empty: false, fromN: a, toN: b, pl, trades, tdays, wins, flow, startBal, endBal: c.series[i1].after, ret: c.series[i0].idxBefore > 0 ? c.series[i1].idx / c.series[i0].idxBefore - 1 : null };
 }
 
 /** Farbklasse eines Kalendertages */
@@ -1258,7 +1431,7 @@ function applyTheme() {
   document.documentElement.dataset.theme = t;
   $('#themeColor').setAttribute('content', t === 'dark' ? '#0a0d13' : '#f2f4f8');
 }
-mqDark.addEventListener && mqDark.addEventListener('change', () => { if (state.settings.theme === 'system') { applyTheme(); renderCharts(); renderSpark(); renderNet(); } });
+mqDark.addEventListener && mqDark.addEventListener('change', () => { if (state.settings.theme === 'system') { applyTheme(); renderCharts(); renderSpark(); renderNet(); renderBots(); } });
 
 /* =========================================================
    DASHBOARD
@@ -1273,8 +1446,9 @@ function renderDashboard() {
     <div class="chips">
       <span class="chip num ${tone(c.pl)}" title="Gesamtgewinn / -verlust">${money(c.pl, { sign: true })}</span>
       <span class="chip num ${tone(c.pl)}" title="Gesamtrendite">${pct(c.ret)}</span>
-      <span class="chip">Start ${money(c.start)}</span>
+      <span class="chip">${c.deposits || c.withdrawals ? `Eingesetzt ${money(c.invested)}` : `Start ${money(c.start)}`}</span>
     </div>
+    ${botSplitHTML(c.startN, c.endN)}
     <div class="spark" id="spark"></div>`;
   animateNumber($('#heroBal'), heroShown ?? c.balance, c.balance);
   heroShown = c.balance;
@@ -1357,7 +1531,7 @@ function renderCalendar(anim) {
   const isCurrent = `${y}-${pad(m + 1)}` === todayM;
   $('#calSum').innerHTML = ps.empty
     ? `<span>Vor dem Startdatum</span>${isCurrent ? '' : '<button class="today-pill" id="goToday" type="button">Heute</button>'}`
-    : `<span><b class="num ${tone(ps.pl)}">${money(ps.pl, { sign: true })}</b></span><span><b class="num ${tone(ps.ret)}">${pct(ps.ret)}</b></span><span>${ps.tdays} Handelstage · ${ps.trades} Trades</span>${isCurrent ? '' : '<button class="today-pill" id="goToday" type="button">Heute</button>'}`;
+    : `<span><b class="num ${tone(ps.pl)}">${money(ps.pl, { sign: true })}</b></span><span><b class="num ${tone(ps.ret)}">${pct(ps.ret)}</b></span><span>${ps.tdays} Handelstage · ${ps.trades} Trades</span>${ps.flow ? `<span>Ein/Aus <b class="num">${money(ps.flow, { sign: true })}</b></span>` : ''}${isCurrent ? '' : '<button class="today-pill" id="goToday" type="button">Heute</button>'}`;
 
   let html = '';
   for (let i = 0; i < lead; i++) html += '<div class="cell blank" aria-hidden="true"></div>';
@@ -1366,9 +1540,9 @@ function renderCalendar(anim) {
     const d = c.series[c.idx.get(iso)];
     const disabled = n < c.startN || (n > c.todayN && !(d && d.traded));
     const cls = ['cell', dayClass(d), n === c.todayN ? 'today' : '', disabled ? 'disabled' : ''].filter(Boolean).join(' ');
-    const dots = d && d.count ? `<span class="dots">${'<i></i>'.repeat(d.count)}</span>` : '';
+    const dots = d && (d.count || d.flow) ? `<span class="dots">${'<i></i>'.repeat(d.nB)}${d.nG ? '<i class="g"></i>' : ''}${d.flow ? '<i class="f"></i>' : ''}</span>` : '';
     const val = d && d.traded ? `<span class="v num">${moneyCompact(d.sum)}</span>` : '<span class="v"></span>';
-    const label = `${fmtDate(iso, { weekday: true })}${d && d.traded ? ', ' + money(d.sum, { sign: true }) : ', kein Trade'}`;
+    const label = `${fmtDate(iso, { weekday: true })}${d && d.traded ? ', ' + money(d.sum, { sign: true }) + (d.nG ? `, davon ${d.nG} Gold-Trades` : '') : ', kein Trade'}${d && d.flow ? `, ${d.flow > 0 ? 'Einzahlung' : 'Auszahlung'} ${money(d.flow, { sign: true })}` : ''}`;
     html += `<button class="${cls}" data-date="${iso}" type="button" aria-label="${label}"${disabled ? ' aria-disabled="true"' : ''}><span class="d">${n - first + 1}</span>${dots}${val}</button>`;
   }
   const tail = (7 - ((lead + (last - first + 1)) % 7)) % 7;
@@ -1407,10 +1581,17 @@ function goToday() {
 /* =========================================================
    TAGES-MODAL (Bottom Sheet) – Trades erfassen/bearbeiten/löschen
    ========================================================= */
-const editor = { date: null, slots: [null, null] };
+const editor = { date: null, slots: [null, null], gold: [], flows: [], tab: 'btc', g: null, c: null };
 const newSlot = () => ({ type: 'up', sign: 1, amount: '', note: '', saved: false });
+const newGForm = () => ({ sign: 1, amount: '', note: '', pos: [], edit: -1 });
 
-function openDay(iso, { focus = false } = {}) {
+/** Kann der Gold-Bot an diesem Tag erfasst werden? (ab Start oder wenn schon Gold-Trades vorhanden) */
+function goldOpenOn(iso) {
+  const rec = state.days.get(iso);
+  return toDayNum(iso) >= state.calc.goldStartN || !!(rec && rec.gold && rec.gold.length);
+}
+
+function openDay(iso, { focus = false, bot = null, tab = null } = {}) {
   const c = state.calc;
   const n = toDayNum(iso);
   const rec = state.days.get(iso);
@@ -1422,14 +1603,20 @@ function openDay(iso, { focus = false } = {}) {
     const t = rec && rec.trades[i];
     return t ? { type: t.type, sign: t.cents < 0 ? -1 : 1, amount: toInput(t.cents), note: t.note || '', saved: true } : null;
   });
+  editor.gold = rec && rec.gold ? rec.gold.map(g => ({ ...g })) : [];
+  editor.g = newGForm();
+  editor.flows = rec && rec.flows ? rec.flows.map(f => ({ ...f })) : [];
+  editor.c = newCForm();
+  editor.tab = tab === 'cash' ? 'cash' : goldOpenOn(iso) && (bot || ls.get('bj.lastBot', 'btc')) === 'gold' ? 'gold' : 'btc';
+
   let focusIdx = -1;
-  if (!rec) { editor.slots[0] = newSlot(); focusIdx = 0; }
+  if (!rec || !rec.trades.length) { editor.slots[0] = newSlot(); focusIdx = 0; }
   else if (focus && rec.trades.length < MAX_TRADES) { editor.slots[rec.trades.length] = newSlot(); focusIdx = rec.trades.length; }
 
   renderEditor();
   openSheet();
-  if (focus && focusIdx >= 0) {
-    const inp = $(`#amt${focusIdx}`);
+  if (focus) {
+    const inp = editor.tab === 'gold' ? $('#gAmt') : editor.tab === 'cash' ? $('#cAmt') : focusIdx >= 0 ? $(`#amt${focusIdx}`) : null;
     if (inp) inp.focus({ preventScroll: true });
   }
 }
@@ -1465,42 +1652,81 @@ function slotHTML(s, i) {
   </div>`;
 }
 
+function sheetTabHTML(b) {
+  const label = b === 'cash' ? 'Kapital' : esc(botName(b));
+  const dot = b === 'cash' ? 'var(--muted)' : botColor(b);
+  return `<button type="button" data-act="tab" data-v="${b}" class="${editor.tab === b ? 'on' : ''}" role="tab" aria-selected="${editor.tab === b}"><i class="bdot" style="background:${dot}"></i>${label}<span class="cnt num" id="tabCnt-${b}"></span></button>`;
+}
+
 function renderEditor() {
   const iso = editor.date;
   const rec = state.days.get(iso);
   const n = toDayNum(iso);
+  const goldOk = goldOpenOn(iso);
+  if (editor.tab === 'gold' && !goldOk) editor.tab = 'btc';
   const sub = n === state.calc.todayN ? 'Heute' : n === state.calc.todayN - 1 ? 'Gestern' : `KW ${isoWeek(n).week}`;
+  const tab = editor.tab;
+  const body = tab === 'gold' ? goldFormHTML()
+    : tab === 'cash' ? cashFormHTML()
+    : `<p class="hint" style="margin:-4px 2px 10px">max. ${MAX_TRADES} Trades pro Tag</p>${slotHTML(editor.slots[0], 0)}${slotHTML(editor.slots[1], 1)}`;
+  const foot = tab === 'gold'
+    ? `<button class="btn" data-act="gpos" data-keepfocus type="button" id="gPosBtn">${ICON.plus}Position</button><button class="btn primary" data-act="gsave" data-keepfocus type="button" id="gSaveBtn">${ICON.check}Speichern</button>`
+    : tab === 'cash'
+      ? `<button class="btn primary" data-act="csave" data-keepfocus type="button" id="cSaveBtn">${ICON.check}Buchen</button>`
+      : `<button class="btn primary" data-act="save" type="button">${ICON.check}Speichern</button>`;
+  const hasTrades = rec && (rec.trades.length || (rec.gold && rec.gold.length));
   $('#sheet').innerHTML = `
     <div class="grab" data-drag><i></i></div>
     <div class="sheet-head" data-drag>
-      <div><h2 id="sheetTitle">${fmtDate(iso, { weekday: true })}</h2><p>${sub} · max. ${MAX_TRADES} Trades pro Tag</p></div>
+      <div><h2 id="sheetTitle">${fmtDate(iso, { weekday: true })}</h2><p>${sub}</p></div>
       <button class="icon-btn" data-act="close" type="button" aria-label="Schließen">${ICON.close}</button>
     </div>
     <div class="sheet-body" id="sheetBody">
       <div class="bal3" id="bal3"></div>
-      ${slotHTML(editor.slots[0], 0)}
-      ${slotHTML(editor.slots[1], 1)}
-      ${rec ? `<button class="clear-day" data-act="clear" type="button">Alle Trades dieses Tages löschen</button>` : ''}
+      <p class="day-split" id="daySplit"></p>
+      <div class="seg sheet-tabs" role="tablist">${sheetTabHTML('btc')}${goldOk ? sheetTabHTML('gold') : ''}${sheetTabHTML('cash')}</div>
+      ${body}
+      ${hasTrades && tab !== 'cash' ? `<button class="clear-day" data-act="clear" type="button">Alle Trades dieses Tages löschen${goldOk ? ' (beide Bots)' : ''}</button>` : ''}
     </div>
-    <div class="sheet-foot">
-      <button class="btn primary" data-act="save" type="button">${ICON.check}Speichern</button>
-    </div>`;
-  updateEditorSummary();
+    <div class="sheet-foot">${foot}</div>`;
+  if (tab === 'gold') updateGoldUI(); else if (tab === 'cash') updateCashUI(); else updateEditorSummary();
 }
 
-/** Live-Vorschau: Kontostand vor / Tagessumme / nach */
+/** Live-Vorschau: Kontostand vor / Tagessumme / nach (+ Aufteilung nach Bot und Kapital) */
 function updateEditorSummary() {
   const c = state.calc;
   const d = c.series[c.idx.get(editor.date)];
-  const before = d ? d.before : c.balance;
-  let sum = 0;
-  editor.slots.forEach(s => { if (!s) return; const p = parseAmount(s.amount); if (p) sum += p.cents * s.sign; });
+  const startB = d ? d.startB : c.balance;
+  let btc = 0, nB = 0;
+  editor.slots.forEach(s => {
+    if (!s) return;
+    const p = parseAmount(s.amount);
+    if (p) { btc += p.cents * s.sign; nB++; } else if (s.saved) nB++;
+  });
+  const gold = editor.gold.reduce((a, t) => a + t.cents, 0);
+  const nG = editor.gold.length;
+  const flow = editor.flows.reduce((a, t) => a + t.cents, 0);
+  const sum = btc + gold;
   const el = $('#bal3');
   if (!el) return;
   el.innerHTML = `
-    <div><span>Vor dem Tag</span><b class="num">${money(before)}</b></div>
+    <div><span>Vor dem Tag</span><b class="num">${money(startB)}</b></div>
     <div class="mid"><span>Tagessumme</span><b class="num ${tone(sum)}">${money(sum, { sign: true })}</b></div>
-    <div><span>Nach dem Tag</span><b class="num">${money(before + sum)}</b></div>`;
+    <div><span>Nach dem Tag</span><b class="num">${money(startB + flow + sum)}</b></div>`;
+  const split = $('#daySplit');
+  if (split) {
+    const parts = [];
+    if (goldOpenOn(editor.date)) {
+      parts.push(`<span><i class="bdot" style="background:${botColor('btc')}"></i>${esc(botName('btc'))} <b class="num ${tone(btc)}">${money(btc, { sign: true })}</b></span>`);
+      parts.push(`<span><i class="bdot" style="background:${botColor('gold')}"></i>${esc(botName('gold'))} <b class="num ${tone(gold)}">${money(gold, { sign: true })}</b></span>`);
+    }
+    if (editor.flows.length) parts.push(`<span><i class="bdot" style="background:var(--muted)"></i>Kapital <b class="num">${money(flow, { sign: true })}</b></span>`);
+    split.innerHTML = parts.join('');
+  }
+  const cb = $('#tabCnt-btc'), cg = $('#tabCnt-gold'), cc = $('#tabCnt-cash');
+  if (cb) cb.textContent = nB ? String(nB) : '';
+  if (cg) cg.textContent = nG ? String(nG) : '';
+  if (cc) cc.textContent = editor.flows.length ? String(editor.flows.length) : '';
 }
 
 async function saveEditor() {
@@ -1508,6 +1734,7 @@ async function saveEditor() {
   let bad = -1;
   editor.slots.forEach((s, i) => {
     if (!s || bad >= 0) return;
+    if (!s.saved && !String(s.amount).trim()) return; // leerer neuer Trade wird ignoriert
     const p = parseAmount(s.amount);
     if (!p) { bad = i; return; }
     trades.push({ type: s.type, cents: (p.cents * s.sign) || 0, note: s.note.trim().slice(0, 500) });
@@ -1519,12 +1746,15 @@ async function saveEditor() {
     toast(`Bitte gültiges Ergebnis für Trade ${bad + 1} eingeben`, true);
     return;
   }
+  const rec = state.days.get(editor.date);
+  if (!trades.length && !(rec && rec.trades.length)) { closeSheet(); return; }
   try {
-    await saveDay(editor.date, trades);
+    await saveDay(editor.date, { trades });
+    ls.set('bj.lastBot', 'btc');
     refresh();
     closeSheet();
     const sum = trades.reduce((a, t) => a + t.cents, 0);
-    toast(trades.length ? `Gespeichert · Tagessumme ${money(sum, { sign: true })}` : 'Tag geleert');
+    toast(trades.length ? `${botName('btc')} gespeichert · ${money(sum, { sign: true })}` : `${botName('btc')}-Trades entfernt`);
     haptic();
   } catch (e) { toast('Speichern fehlgeschlagen: ' + (e && e.message ? e.message : e), true); }
 }
@@ -1537,7 +1767,7 @@ async function deleteSlot(i) {
     if (!ok) return;
     const rec = state.days.get(editor.date);
     const remaining = rec ? rec.trades.filter((_, j) => j !== i) : [];
-    await saveDay(editor.date, remaining);
+    await saveDay(editor.date, { trades: remaining });
     refresh();
     toast('Trade gelöscht');
   }
@@ -1549,12 +1779,359 @@ async function deleteSlot(i) {
 }
 
 async function clearDay() {
-  const ok = await confirmDialog({ title: 'Alle Trades löschen?', text: `Alle Trades vom ${fmtDate(editor.date)} werden dauerhaft entfernt.`, ok: 'Löschen', danger: true });
+  const ok = await confirmDialog({ title: 'Alle Trades löschen?', text: `Alle Trades vom ${fmtDate(editor.date)} werden dauerhaft entfernt${goldOpenOn(editor.date) ? ' – von beiden Bots' : ''}.`, ok: 'Löschen', danger: true });
   if (!ok) return;
-  await saveDay(editor.date, []);
+  await saveDay(editor.date, { trades: [], gold: [] });
   refresh();
   closeSheet();
   toast('Tag geleert');
+}
+
+/* --- Gold-Bot: 1 Trade = mehrere Positionen (Ergebnisse wie in MetaTrader, vor Gebühr) --- */
+const fmtTime = ts => { if (!ts) return ''; const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const posStr = c => (c < 0 ? MINUS : '') + nf2.format(Math.abs(c) / 100);
+const feeNow = () => state.settings.bots.goldFeeCents;
+
+function goldFormHTML() {
+  const g = editor.g;
+  return `
+  <div class="slot gform">
+    <div class="slot-head"><h3 id="gHead"></h3><button class="btn-sm" id="gCancel" data-act="gcancel" type="button" hidden>Abbrechen</button></div>
+    <div class="slot-grid">
+      <div class="seg" role="radiogroup" aria-label="Ergebnis">
+        <button type="button" data-act="gsign" data-v="1" data-keepfocus class="${g.sign > 0 ? 'on' : ''}" role="radio" aria-checked="${g.sign > 0}">+ Gewinn</button>
+        <button type="button" data-act="gsign" data-v="-1" data-keepfocus class="${g.sign < 0 ? 'on' : ''}" role="radio" aria-checked="${g.sign < 0}">${MINUS} Verlust</button>
+      </div>
+      <label class="amount" id="gAmtWrap">
+        <span class="sg ${g.sign > 0 ? 'pos' : 'neg'}" id="gSg">${g.sign > 0 ? '+' : MINUS}</span>
+        <input id="gAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${esc(g.amount)}" aria-label="Ergebnis der Position in Euro">
+        <span class="cur">€</span>
+      </label>
+      <div class="gchips" id="gChips" aria-live="polite"></div>
+      <div class="gcalc" id="gCalc"></div>
+      <input class="field" id="gNote" type="text" maxlength="200" enterkeyhint="done" placeholder="Notiz (optional)" value="${esc(g.note)}" aria-label="Notiz">
+    </div>
+    <p class="hint" style="margin-top:8px" id="gHint"></p>
+  </div>
+  <div class="glist" id="gList"></div>
+  <p class="gfoot" id="gFoot"></p>`;
+}
+
+/** Positionen im Formular inkl. noch nicht übernommener Eingabe */
+function pendingPositions(includeInput = true) {
+  const g = editor.g;
+  const pos = g.pos.slice();
+  if (includeInput) { const p = parseAmount(g.amount); if (p) pos.push((p.cents * g.sign) || 0); }
+  return pos;
+}
+const tradeFee = () => (editor.g.edit >= 0 ? editor.gold[editor.g.edit].fee : feeNow());
+
+/** Aktualisiert Formular-Infos, Liste, Fußzeile – ohne das Eingabefeld neu zu bauen (Tastatur bleibt offen) */
+function updateGoldUI() {
+  if (editor.tab !== 'gold') return;
+  const g = editor.g, list = editor.gold;
+  const head = $('#gHead');
+  if (head) head.textContent = g.edit >= 0 ? `Trade ${g.edit + 1} ändern` : `Neuer Trade ${list.length + 1}`;
+  const cancel = $('#gCancel');
+  if (cancel) cancel.hidden = g.edit < 0 && !g.pos.length;
+  const hint = $('#gHint');
+  if (hint) hint.textContent = `Ergebnisse wie in MetaTrader (vor Gebühr) · ${money(tradeFee())} je Position wird abgezogen`;
+
+  const chips = $('#gChips');
+  if (chips) {
+    chips.innerHTML = g.pos.map((c, j) => `<button type="button" class="gchip num ${tone(c)}" data-act="gchip" data-k="${j}" data-keepfocus aria-label="Position ${j + 1} entfernen">${posStr(c)}<span aria-hidden="true">×</span></button>`).join('');
+  }
+  const pend = pendingPositions();
+  const calc = $('#gCalc');
+  if (calc) {
+    if (!pend.length) calc.innerHTML = '<span class="muted">Ergebnis der 1. Position eintippen, dann <b>+ Position</b></span>';
+    else {
+      const gross = pend.reduce((a, c) => a + c, 0), fees = pend.length * tradeFee();
+      calc.innerHTML = `<span>${pend.length} Pos.</span><span>Brutto <b class="num ${tone(gross)}">${money(gross, { sign: true })}</b></span><span>Gebühr <b class="num">${money(-fees)}</b></span><span>Netto <b class="num ${tone(gross - fees)}">${money(gross - fees, { sign: true })}</b></span>`;
+    }
+  }
+  const save = $('#gSaveBtn');
+  if (save) save.innerHTML = `${ICON.check}${g.edit >= 0 ? 'Ändern' : 'Speichern'}${pend.length ? ` <span class="bcnt">${pend.length}</span>` : ''}`;
+
+  const box = $('#gList');
+  if (box) {
+    box.innerHTML = list.map((t, k) => ({ t, k })).reverse().map(({ t, k }) => `
+      <div class="grow${g.edit === k ? ' editing' : ''}">
+        <span class="gn num">${k + 1}</span>
+        <button class="gbody" data-act="gedit" data-k="${k}" type="button" aria-label="Trade ${k + 1} bearbeiten">
+          <span class="gl1"><span class="gamt num ${tone(t.cents)}">${money(t.cents, { sign: true })}</span><span class="gnote">${t.pos.length} Pos.${t.ts ? ' · ' + fmtTime(t.ts) : ''}${t.note ? ' · ' + esc(t.note) : ''}</span></span>
+          <span class="gl2 num">${t.pos.map(posStr).join(' · ')}${t.fee ? ` <i>− ${money(t.pos.length * t.fee)}</i>` : ''}</span>
+        </button>
+        <button class="trash" data-act="gdel" data-k="${k}" type="button" aria-label="Trade ${k + 1} löschen">${ICON.trash}</button>
+      </div>`).join('');
+  }
+  const foot = $('#gFoot');
+  if (foot) {
+    const net = list.reduce((a, t) => a + t.cents, 0);
+    const npos = list.reduce((a, t) => a + t.pos.length, 0);
+    const fees = list.reduce((a, t) => a + t.pos.length * t.fee, 0);
+    foot.innerHTML = list.length
+      ? `${list.length} Trade${list.length === 1 ? '' : 's'} · ${npos} Positionen · netto <b class="num ${tone(net)}">${money(net, { sign: true })}</b> · Gebühren ${money(fees)}`
+      : 'Noch keine Gold-Trades an diesem Tag.';
+  }
+  updateEditorSummary();
+}
+
+function syncGoldSign() {
+  const s = editor.g.sign;
+  $$('[data-act="gsign"]', $('#sheet')).forEach(x => { const on = +x.dataset.v === s; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+  const sg = $('#gSg');
+  if (sg) { sg.textContent = s > 0 ? '+' : MINUS; sg.className = 'sg ' + (s > 0 ? 'pos' : 'neg'); }
+}
+function resetGoldForm() {
+  const a = $('#gAmt'), nt = $('#gNote');
+  if (a) a.value = editor.g.amount;
+  if (nt) nt.value = editor.g.note;
+  syncGoldSign();
+}
+function shakeGold() {
+  const w = $('#gAmtWrap');
+  if (w) { w.classList.remove('err'); void w.offsetWidth; w.classList.add('err'); }
+}
+
+/** „+ Position": Eingabe als Position übernehmen, Feld leeren, Fokus bleibt */
+function goldAddPosition() {
+  const g = editor.g;
+  const p = parseAmount(g.amount);
+  if (!p) { shakeGold(); toast('Bitte Ergebnis der Position eingeben', true); return; }
+  if (g.pos.length >= MAX_POS) { toast(`Maximal ${MAX_POS} Positionen pro Trade`, true); return; }
+  g.pos.push((p.cents * g.sign) || 0);
+  g.amount = '';
+  resetGoldForm();
+  updateGoldUI();
+}
+
+async function persistGold(msg) {
+  try {
+    await saveDay(editor.date, { gold: editor.gold });
+    ls.set('bj.lastBot', 'gold');
+    refresh();
+    toast(msg);
+    haptic();
+  } catch (e) { toast('Speichern fehlgeschlagen: ' + (e && e.message ? e.message : e), true); }
+}
+
+/** „Trade speichern": alle Positionen (inkl. aktueller Eingabe) als einen Trade speichern */
+function goldSaveTrade() {
+  const g = editor.g;
+  if (String(g.amount).trim() && !parseAmount(g.amount)) { shakeGold(); toast('Bitte gültiges Ergebnis eingeben', true); return; }
+  const pos = pendingPositions();
+  if (!pos.length) { shakeGold(); toast('Mindestens ein Ergebnis eingeben', true); return; }
+  if (pos.length > MAX_POS) { toast(`Maximal ${MAX_POS} Positionen pro Trade`, true); return; }
+  const wasEdit = g.edit >= 0;
+  if (!wasEdit && editor.gold.length >= MAX_GOLD) { toast(`Maximal ${MAX_GOLD} Gold-Trades pro Tag`, true); return; }
+  const fee = tradeFee();
+  const t = { pos, fee, cents: goldNet(pos, fee), note: g.note.trim().slice(0, 200), ts: wasEdit ? (editor.gold[g.edit].ts || Date.now()) : Date.now() };
+  const list = editor.gold.slice();
+  if (wasEdit) list[g.edit] = t; else list.push(t);
+  editor.gold = list;
+  const no = wasEdit ? g.edit + 1 : list.length;
+  editor.g = newGForm();
+  resetGoldForm();
+  updateGoldUI();
+  persistGold(`Trade ${no} ${wasEdit ? 'geändert' : 'gespeichert'} · ${pos.length} Pos. · netto ${money(t.cents, { sign: true })}`);
+}
+
+function goldEdit(k) {
+  const t = editor.gold[k];
+  if (!t) return;
+  editor.g = { sign: 1, amount: '', note: t.note || '', pos: t.pos.slice(), edit: k };
+  resetGoldForm();
+  updateGoldUI();
+  const a = $('#gAmt');
+  if (a) a.focus({ preventScroll: true });
+}
+
+async function goldDelete(k) {
+  const t = editor.gold[k];
+  if (!t) return;
+  const ok = await confirmDialog({ title: `Gold-Trade ${k + 1} löschen?`, text: `${t.pos.length} Positionen · netto ${money(t.cents, { sign: true })}${t.note ? ' · ' + esc(t.note) : ''} wird dauerhaft entfernt.`, ok: 'Löschen', danger: true });
+  if (!ok) return;
+  editor.gold = editor.gold.filter((_, j) => j !== k);
+  editor.g = newGForm();
+  resetGoldForm();
+  updateGoldUI();
+  await persistGold('Gold-Trade gelöscht');
+}
+
+/** Schließen mit Schutz vor nicht gespeicherten Positionen */
+async function requestCloseSheet() {
+  if (editor.tab === 'cash' && editor.c && parseAmount(editor.c.amount)) {
+    const ok = await confirmDialog({ title: 'Buchung nicht gespeichert', text: 'Der eingegebene Betrag ist noch nicht gebucht. Verwerfen?', ok: 'Verwerfen', cancel: 'Zurück', danger: true });
+    if (!ok) { $('#sheet').style.transform = ''; return; }
+  } else if (editor.tab === 'gold' && editor.g && pendingPositions().length) {
+    const n = pendingPositions().length;
+    const ok = await confirmDialog({ title: 'Trade nicht gespeichert', text: `${n} Position${n === 1 ? '' : 'en'} ${n === 1 ? 'ist' : 'sind'} noch nicht gespeichert. Verwerfen?`, ok: 'Verwerfen', cancel: 'Zurück', danger: true });
+    if (!ok) { const sh = $('#sheet'); sh.style.transform = ''; return; }
+  }
+  closeSheet();
+}
+
+/* --- Kapital: Ein- und Auszahlungen (zählen nicht als Gewinn, gebucht zu Beginn des Tages) --- */
+const newCForm = () => ({ kind: 1, amount: '', note: '', edit: -1 });
+
+function cashFormHTML() {
+  const f = editor.c;
+  return `
+  <div class="slot cform">
+    <div class="slot-head"><h3 id="cHead"></h3><button class="btn-sm" id="cCancel" data-act="ccancel" type="button" hidden>Abbrechen</button></div>
+    <div class="slot-grid">
+      <div class="seg" role="radiogroup" aria-label="Art">
+        <button type="button" data-act="ckind" data-v="1" data-keepfocus class="${f.kind > 0 ? 'on' : ''}" role="radio" aria-checked="${f.kind > 0}">${ICON.plus}Einzahlung</button>
+        <button type="button" data-act="ckind" data-v="-1" data-keepfocus class="${f.kind < 0 ? 'on' : ''}" role="radio" aria-checked="${f.kind < 0}">${ICON.minus}Auszahlung</button>
+      </div>
+      <label class="amount" id="cAmtWrap">
+        <span class="sg ${f.kind > 0 ? 'pos' : 'neg'}" id="cSg">${f.kind > 0 ? '+' : MINUS}</span>
+        <input id="cAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${esc(f.amount)}" aria-label="Betrag in Euro">
+        <span class="cur">€</span>
+      </label>
+      <input class="field" id="cNote" type="text" maxlength="200" enterkeyhint="done" placeholder="Notiz / Referenz (optional)" value="${esc(f.note)}" aria-label="Notiz">
+    </div>
+    <p class="hint" style="margin-top:8px">Zählt nicht als Gewinn · gebucht zu Beginn des Tages, vor den Trades</p>
+  </div>
+  <div class="glist" id="cList"></div>
+  <p class="gfoot" id="cFoot"></p>`;
+}
+
+function updateCashUI() {
+  if (editor.tab !== 'cash') return;
+  const f = editor.c, list = editor.flows;
+  const head = $('#cHead');
+  if (head) head.textContent = f.edit >= 0 ? `Buchung ${f.edit + 1} ändern` : 'Neue Buchung';
+  const cancel = $('#cCancel');
+  if (cancel) cancel.hidden = f.edit < 0;
+  const btn = $('#cSaveBtn');
+  if (btn) btn.innerHTML = `${ICON.check}${f.edit >= 0 ? 'Änderung speichern' : (f.kind > 0 ? 'Einzahlung buchen' : 'Auszahlung buchen')}`;
+  const box = $('#cList');
+  if (box) {
+    box.innerHTML = list.map((t, k) => `
+      <div class="grow${f.edit === k ? ' editing' : ''}">
+        <span class="gn">${t.cents >= 0 ? ICON.plus : ICON.minus}</span>
+        <button class="gbody" data-act="cedit" data-k="${k}" type="button" aria-label="Buchung ${k + 1} bearbeiten">
+          <span class="gl1"><span class="gamt num ${tone(t.cents)}">${money(t.cents, { sign: true })}</span><span class="gnote">${t.cents >= 0 ? 'Einzahlung' : 'Auszahlung'}${t.ts ? ' · erfasst ' + fmtTime(t.ts) : ''}</span></span>
+          ${t.note ? `<span class="gl2">${esc(t.note)}</span>` : ''}
+        </button>
+        <button class="trash" data-act="cdel" data-k="${k}" type="button" aria-label="Buchung ${k + 1} löschen">${ICON.trash}</button>
+      </div>`).join('');
+  }
+  const foot = $('#cFoot');
+  if (foot) {
+    const sum = list.reduce((a, t) => a + t.cents, 0);
+    foot.innerHTML = list.length ? `${list.length} Buchung${list.length === 1 ? '' : 'en'} · Saldo <b class="num ${tone(sum)}">${money(sum, { sign: true })}</b>` : 'Keine Ein- oder Auszahlungen an diesem Tag.';
+  }
+  updateEditorSummary();
+}
+
+function syncCashKind() {
+  const k = editor.c.kind;
+  $$('[data-act="ckind"]', $('#sheet')).forEach(x => { const on = +x.dataset.v === k; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+  const sg = $('#cSg');
+  if (sg) { sg.textContent = k > 0 ? '+' : MINUS; sg.className = 'sg ' + (k > 0 ? 'pos' : 'neg'); }
+  updateCashUI();
+}
+function resetCashForm() {
+  const a = $('#cAmt'), n = $('#cNote');
+  if (a) a.value = editor.c.amount;
+  if (n) n.value = editor.c.note;
+  syncCashKind();
+}
+
+/**
+ * Prüft, ob der Kontostand mit den neuen Buchungen an keinem Tag ab diesem Datum negativ wird.
+ * Liefert null (ok) oder den Kontostand, der unterschritten würde.
+ */
+function cashCheck(newList) {
+  const c = state.calc;
+  const old = (state.days.get(editor.date) || {}).flows || [];
+  const delta = newList.reduce((a, t) => a + t.cents, 0) - old.reduce((a, t) => a + t.cents, 0);
+  if (delta >= 0) return null;
+  let min = Infinity;
+  c.series.forEach(d => { if (d.iso >= editor.date) min = Math.min(min, d.before, d.after); });
+  if (min === Infinity) min = c.balance;
+  return min + delta < 0 ? min : null;
+}
+
+async function persistCash(msg) {
+  try {
+    await saveDay(editor.date, { flows: editor.flows });
+    refresh();
+    toast(msg);
+    haptic();
+  } catch (e) { toast('Speichern fehlgeschlagen: ' + (e && e.message ? e.message : e), true); }
+}
+
+function cashSave() {
+  const f = editor.c;
+  const p = parseAmount(f.amount);
+  if (!p || p.cents <= 0) {
+    const w = $('#cAmtWrap');
+    if (w) { w.classList.remove('err'); void w.offsetWidth; w.classList.add('err'); }
+    toast('Bitte Betrag eingeben', true);
+    return;
+  }
+  const wasEdit = f.edit >= 0;
+  const t = { cents: p.cents * f.kind, note: f.note.trim().slice(0, 200), ts: wasEdit ? (editor.flows[f.edit].ts || Date.now()) : Date.now() };
+  const list = editor.flows.slice();
+  if (wasEdit) list[f.edit] = t; else list.push(t);
+  const bad = cashCheck(list);
+  if (bad !== null) { toast(`Auszahlung zu hoch – der Kontostand würde unter 0 fallen (verfügbar ${money(bad)})`, true); return; }
+  editor.flows = list;
+  editor.c = newCForm();
+  resetCashForm();
+  persistCash(`${t.cents >= 0 ? 'Einzahlung' : 'Auszahlung'} ${wasEdit ? 'geändert' : 'gebucht'} · ${money(t.cents, { sign: true })}`);
+}
+
+function cashEdit(k) {
+  const t = editor.flows[k];
+  if (!t) return;
+  editor.c = { kind: t.cents >= 0 ? 1 : -1, amount: toInput(t.cents), note: t.note || '', edit: k };
+  resetCashForm();
+  const a = $('#cAmt');
+  if (a) a.focus({ preventScroll: true });
+}
+
+async function cashDelete(k) {
+  const t = editor.flows[k];
+  if (!t) return;
+  const list = editor.flows.filter((_, j) => j !== k);
+  if (cashCheck(list) !== null) { toast('Löschen nicht möglich – der Kontostand würde später unter 0 fallen', true); return; }
+  const ok = await confirmDialog({ title: `${t.cents >= 0 ? 'Einzahlung' : 'Auszahlung'} löschen?`, text: `${money(t.cents, { sign: true })} vom ${fmtDate(editor.date)}${t.note ? ' · ' + esc(t.note) : ''} wird dauerhaft entfernt.`, ok: 'Löschen', danger: true });
+  if (!ok) return;
+  editor.flows = list;
+  editor.c = newCForm();
+  resetCashForm();
+  await persistCash('Buchung gelöscht');
+}
+
+/* --- Übersicht aller Ein-/Auszahlungen (Reiter Daten) --- */
+function renderCashOverview() {
+  const host = $('#cashOverview');
+  if (!host) return;
+  const c = state.calc;
+  const rows = [];
+  Array.from(state.days.values()).filter(d => d.flows && d.flows.length).sort((a, b) => (a.date < b.date ? 1 : -1))
+    .forEach(d => d.flows.forEach(t => rows.push({ date: d.date, ...t })));
+  host.innerHTML = `
+    <div class="setting">
+      <div class="storage-info">
+        <div><span>Startkapital</span><b class="num">${money(c.start)}</b></div>
+        <div><span>Eingezahlt</span><b class="num pos">${money(c.deposits)}</b></div>
+        <div><span>Ausgezahlt</span><b class="num ${c.withdrawals ? 'neg' : ''}">${money(-c.withdrawals)}</b></div>
+      </div>
+      <p class="footnote" style="margin:10px 2px 0">Eingesetztes Kapital netto <b>${money(c.invested)}</b> · Kontostand ${money(c.balance)} · Trading-Gewinn <b class="${tone(c.pl)}">${money(c.pl, { sign: true })}</b></p>
+    </div>
+    <div class="setting"><button class="btn primary block" id="btnCashNew" type="button">${ICON.plus}Ein- oder Auszahlung buchen</button></div>
+    ${rows.map(r => `
+      <button class="row" data-cash-day="${r.date}" type="button">
+        <span class="ri ${r.cents >= 0 ? 'green' : 'red'}">${r.cents >= 0 ? ICON.plus : ICON.minus}</span>
+        <span class="rt"><b class="num ${tone(r.cents)}">${money(r.cents, { sign: true })}</b><span>${r.cents >= 0 ? 'Einzahlung' : 'Auszahlung'} · ${fmtDate(r.date)}${r.note ? ' · ' + esc(r.note) : ''}</span></span>
+        <svg class="ico sm chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+      </button>`).join('') || '<div class="setting"><p class="muted small">Noch keine Ein- oder Auszahlungen.</p></div>'}`;
 }
 
 /* --- Sheet öffnen / schließen / ziehen --- */
@@ -1573,17 +2150,33 @@ function closeSheet() {
   sh.style.transform = '';
   $('#sheetBackdrop').classList.remove('show');
   lockScroll(false);
+  if (syncOn() && sync.meta.dirty) syncSoon(300);
 }
 
 function bindSheet() {
   const sh = $('#sheet');
+  // Buttons mit data-keepfocus nehmen dem Betragsfeld den Fokus nicht → Tastatur bleibt für den nächsten Trade offen
+  sh.addEventListener('pointerdown', e => { if (e.target.closest('[data-keepfocus]')) e.preventDefault(); });
   sh.addEventListener('click', e => {
     const b = e.target.closest('[data-act]');
     if (!b) return;
-    const act = b.dataset.act, i = +b.dataset.i;
-    if (act === 'close') closeSheet();
+    const act = b.dataset.act, i = +b.dataset.i, k = +b.dataset.k;
+    if (act === 'close') requestCloseSheet();
     else if (act === 'save') saveEditor();
     else if (act === 'clear') clearDay();
+    else if (act === 'tab') { if (editor.tab !== b.dataset.v) { editor.tab = b.dataset.v; renderEditor(); } }
+    else if (act === 'gsign') { editor.g.sign = +b.dataset.v; syncGoldSign(); }
+    else if (act === 'gpos') goldAddPosition();
+    else if (act === 'gsave') goldSaveTrade();
+    else if (act === 'gchip') { editor.g.pos.splice(k, 1); updateGoldUI(); }
+    else if (act === 'gcancel') { editor.g = newGForm(); resetGoldForm(); updateGoldUI(); }
+    else if (act === 'ckind') { editor.c.kind = +b.dataset.v; syncCashKind(); }
+    else if (act === 'csave') cashSave();
+    else if (act === 'ccancel') { editor.c = newCForm(); resetCashForm(); }
+    else if (act === 'cedit') cashEdit(k);
+    else if (act === 'cdel') cashDelete(k);
+    else if (act === 'gedit') goldEdit(k);
+    else if (act === 'gdel') goldDelete(k);
     else if (act === 'add') {
       editor.slots[i] = newSlot();
       renderEditor();
@@ -1598,6 +2191,26 @@ function bindSheet() {
   });
   sh.addEventListener('input', e => {
     const t = e.target;
+    if (t.id === 'gAmt') {
+      const v = t.value;
+      if (/[-−–]/.test(v)) { editor.g.sign = -1; syncGoldSign(); }
+      if (/^\+/.test(v)) { editor.g.sign = 1; syncGoldSign(); }
+      const clean = v.replace(/[^\d.,]/g, '');
+      if (clean !== v) t.value = clean;
+      editor.g.amount = clean;
+      $('#gAmtWrap').classList.remove('err');
+      updateGoldUI();
+      return;
+    }
+    if (t.id === 'gNote') { editor.g.note = t.value; return; }
+    if (t.id === 'cAmt') {
+      const clean = t.value.replace(/[^\d.,]/g, '');
+      if (clean !== t.value) t.value = clean;
+      editor.c.amount = clean;
+      $('#cAmtWrap').classList.remove('err');
+      return;
+    }
+    if (t.id === 'cNote') { editor.c.note = t.value; return; }
     if (!t.dataset || t.dataset.i === undefined) return;
     const s = editor.slots[+t.dataset.i];
     if (!s) return;
@@ -1614,12 +2227,14 @@ function bindSheet() {
     } else if (t.dataset.f === 'note') s.note = t.value;
   });
   sh.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.blur(); }
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    e.preventDefault();
+    if (e.target.id === 'gAmt') goldAddPosition(); else if (e.target.id === 'gNote') goldSaveTrade(); else if (e.target.id === 'cAmt' || e.target.id === 'cNote') cashSave(); else e.target.blur();
   });
   sh.addEventListener('focusin', e => {
-    if (e.target.tagName === 'INPUT') setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }), 280);
+    if (e.target.tagName === 'INPUT' && e.target.id !== 'gAmt' && e.target.id !== 'cAmt') setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }), 280);
   });
-  $('#sheetBackdrop').addEventListener('click', closeSheet);
+  $('#sheetBackdrop').addEventListener('click', requestCloseSheet);
 
   // Wischen nach unten zum Schließen
   let y0 = null, dy = 0;
@@ -1636,7 +2251,7 @@ function bindSheet() {
     if (y0 === null) return;
     sh.classList.remove('dragging');
     y0 = null;
-    if (dy > 110) closeSheet(); else sh.style.transform = '';
+    if (dy > 110) requestCloseSheet(); else sh.style.transform = '';
   });
 }
 
@@ -1656,14 +2271,14 @@ function bindKeyboard() {
 /* =========================================================
    DIALOG + TOAST
    ========================================================= */
-function confirmDialog({ title, text, ok = 'OK', cancel = 'Abbrechen', danger = false, typeToConfirm = null, checkbox = null }) {
+function confirmDialog({ title, text, ok = 'OK', cancel = 'Abbrechen', danger = false, typeToConfirm = null, checkbox = null, checked = false }) {
   return new Promise(resolve => {
     const wrap = $('#dialogWrap'), dlg = $('#dialog');
     dlg.innerHTML = `
       <h3>${esc(title)}</h3>
       <p>${text}</p>
       ${typeToConfirm ? `<input class="field" id="dlgInput" type="text" autocomplete="off" autocapitalize="characters" placeholder="${esc(typeToConfirm)} eingeben">` : ''}
-      ${checkbox ? `<label class="check"><input type="checkbox" id="dlgCheck">${esc(checkbox)}</label>` : ''}
+      ${checkbox ? `<label class="check"><input type="checkbox" id="dlgCheck"${checked ? ' checked' : ''}>${esc(checkbox)}</label>` : ''}
       <div class="acts">
         <button class="btn" data-r="0" type="button">${esc(cancel)}</button>
         <button class="btn ${danger ? 'danger' : 'primary'}" data-r="1" type="button"${typeToConfirm ? ' disabled' : ''}>${esc(ok)}</button>
@@ -1692,7 +2307,7 @@ function confirmDialog({ title, text, ok = 'OK', cancel = 'Abbrechen', danger = 
 let toastTimer = null;
 function toast(msg, isErr = false) {
   const t = $('#toast');
-  t.className = 'toast' + (isErr ? ' err' : '');
+  t.className = 'toast' + (isErr ? ' err' : '') + ($('#sheet').classList.contains('show') ? ' top' : '');
   t.innerHTML = `${isErr ? ICON.alert : ICON.check}<span>${esc(msg)}</span>`;
   void t.offsetWidth;
   t.classList.add('show');
@@ -1704,7 +2319,7 @@ function haptic() { try { navigator.vibrate && navigator.vibrate(12); } catch { 
 /* =========================================================
    AUSWERTUNGEN
    ========================================================= */
-function periodCard(title, ps, rangeText) {
+function periodCard(title, ps, rangeText, extra = '') {
   if (ps.empty) {
     return `<article class="card pcard empty"><div class="pcard-head"><div><h3>${title}</h3><p>${rangeText}</p></div><div class="pl num">—</div></div>
       <div class="pcard-grid"><div><span>Rendite</span><b>—</b></div><div><span>Trades</span><b>0</b></div><div><span>Handelstage</span><b>0</b></div></div>
@@ -1716,7 +2331,7 @@ function periodCard(title, ps, rangeText) {
       <div><span>Rendite</span><b class="num ${tone(ps.ret)}">${pct(ps.ret)}</b></div>
       <div><span>Trades</span><b class="num">${ps.trades}</b></div>
       <div><span>Handelstage</span><b class="num">${ps.tdays}</b></div>
-    </div></article>`;
+    </div>${extra}</article>`;
 }
 
 function renderStats() {
@@ -1741,7 +2356,7 @@ function renderStats() {
     const label = title === 'Heute' ? fmtDate(fromDayNum(t), { weekday: true })
       : title.includes('Woche') ? `KW ${isoWeek(a).week} · ${fmtRange(a, b)}`
       : ps.empty ? fmtRange(a, b) : fmtRange(ps.fromN, ps.toN);
-    return periodCard(title, ps, label);
+    return periodCard(title, ps, label, botSplitHTML(a, b, true));
   }).join('');
   renderCustom();
   renderTypes();
@@ -1754,7 +2369,7 @@ function renderCustom() {
   const a = toDayNum(from), b = toDayNum(to);
   const ps = a <= b ? periodStats(a, b) : { empty: true };
   const host = $('#customCard');
-  host.innerHTML = periodCard('Benutzerdefiniert', ps, a <= b ? fmtRange(a, b) : 'Ungültiger Zeitraum').replace('</article>', `
+  host.innerHTML = periodCard('Benutzerdefiniert', ps, a <= b ? fmtRange(a, b) : 'Ungültiger Zeitraum', a <= b ? botSplitHTML(a, b, true) : '').replace('</article>', `
     <div class="range">
       <label>Von<input class="field" type="date" id="cFrom" value="${from}" min="${fromDayNum(c.startN)}" max="${fromDayNum(c.endN)}"></label>
       <label>Bis<input class="field" type="date" id="cTo" value="${to}" min="${fromDayNum(c.startN)}" max="${fromDayNum(c.endN)}"></label>
@@ -1779,6 +2394,7 @@ function renderTypes() {
     </div>`;
   };
   $('#typeCard').innerHTML = row('up') + row('down');
+  $('#typeLabel').textContent = `${botName('btc')} nach Trade-Typ`;
 }
 
 /* =========================================================
@@ -1958,7 +2574,7 @@ function renderCharts() {
   const eq = [{ v: c.start, label: 'Start', tip: `<div class="t">Start · ${fmtDate(state.settings.startDate)}</div><b>${money(c.start)}</b>` }]
     .concat(c.series.map(d => ({
       v: d.after, label: fmtDate(d.iso, { year: false }),
-      tip: `<div class="t">${fmtDate(d.iso, { weekday: true })}</div><b class="num">${money(d.after)}</b><div class="num ${tone(d.sum)}">${d.traded ? 'Tag ' + money(d.sum, { sign: true }) : 'kein Trade'}</div>`
+      tip: `<div class="t">${fmtDate(d.iso, { weekday: true })}</div><b class="num">${money(d.after)}</b><div class="num ${tone(d.sum)}">${d.traded ? 'Tag ' + money(d.sum, { sign: true }) : 'kein Trade'}</div>${d.flow ? `<div class="num muted">${d.flow > 0 ? 'Einzahlung' : 'Auszahlung'} ${money(d.flow, { sign: true })}</div>` : ''}`
     })));
   if (c.series.length && !c.trades) emptyChart($('#chEquity'));
   else lineChart($('#chEquity'), { pts: eq, base: c.start, fmtAxis: axisEUR, height: 230, aria: 'Equity Curve' });
@@ -1966,8 +2582,8 @@ function renderCharts() {
   // 2) Kumulative Rendite
   const rt = [{ v: 0, label: 'Start', tip: `<div class="t">Start</div><b>0,00 %</b>` }]
     .concat(c.series.map(d => {
-      const r = (d.after - c.start) / c.start;
-      return { v: r, label: fmtDate(d.iso, { year: false }), tip: `<div class="t">${fmtDate(d.iso, { weekday: true })}</div><b class="num ${tone(r)}">${pct(r)}</b><div class="num muted">${money(d.after - c.start, { sign: true })}</div>` };
+      const r = d.idx - 1;
+      return { v: r, label: fmtDate(d.iso, { year: false }), tip: `<div class="t">${fmtDate(d.iso, { weekday: true })}</div><b class="num ${tone(r)}">${pct(r)}</b><div class="num muted">Trading ${money(d.cumPl, { sign: true })}</div>` };
     }));
   if (!c.trades) emptyChart($('#chReturn'));
   else lineChart($('#chReturn'), { pts: rt, base: 0, fmtAxis: axisPct, aria: 'Kumulative Rendite' });
@@ -2222,6 +2838,250 @@ function costPlanDialog(idx) {
 }
 
 /* =========================================================
+   BOTS – BTC-Bot und Gold-Bot auf demselben Kapital
+   Rendite eines Bots = zeitgewichtet: Tagesergebnis des Bots ÷ Kontostand
+   des Tages (nach Ein-/Auszahlungen), über alle Tage verkettet – ab dem
+   Starttag des Bots. Die Gewinne in € addieren sich exakt zum Gesamtgewinn.
+   ========================================================= */
+const BOT_KEYS = ['btc', 'gold'];
+const botName = b => state.settings.bots[b === 'btc' ? 'btcName' : 'goldName'];
+const botColor = b => (b === 'btc' ? 'var(--accent)' : 'var(--gold)');
+const botBadge = b => (b === 'btc' ? '₿' : 'Au');
+const botStartN = b => (b === 'btc' ? state.calc.startN : state.calc.goldStartN);
+const cntKey = b => (b === 'btc' ? 'nB' : 'nG');
+
+/** Gewinn, Rendite und Anzahl Trades eines Bots im Zeitraum [fromN, toN] */
+function botPeriod(b, fromN, toN) {
+  const c = state.calc;
+  const a = Math.max(fromN, botStartN(b), c.startN), z = Math.min(toN, c.endN);
+  if (a > z || !c.series.length) return { empty: true };
+  let pl = 0, n = 0, tdays = 0, r = 1;
+  for (let i = a - c.startN; i <= z - c.startN; i++) {
+    const d = c.series[i];
+    pl += d[b]; n += d[cntKey(b)];
+    if (d[cntKey(b)]) tdays++;
+    if (d.before > 0) r *= 1 + d[b] / d.before;
+  }
+  const startBal = c.series[a - c.startN].before;
+  return { empty: false, fromN: a, toN: z, pl, n, tdays, startBal, ret: r - 1 };
+}
+
+/** Kennzahlen eines Bots seit seinem Start */
+function botStats(b) {
+  const c = state.calc;
+  const s0 = botStartN(b);
+  const amounts = [], days = [], curve = [];
+  let positions = 0, fees = 0, r = 1;
+  let cum = 0, peak = 0, maxDD = { cents: 0, date: null };
+  c.series.forEach(d => {
+    if (d.n < s0) return;
+    cum += d[b];
+    if (d.before > 0) r *= 1 + d[b] / d.before;
+    if (cum > peak) peak = cum;
+    if (cum - peak < maxDD.cents) maxDD = { cents: cum - peak, date: d.iso };
+    curve.push({ iso: d.iso, cum, day: d[b], n: d[cntKey(b)] });
+    if (d[cntKey(b)]) days.push({ iso: d.iso, sum: d[b], n: d[cntKey(b)] });
+    const rec = state.days.get(d.iso);
+    if (rec) (b === 'btc' ? rec.trades : rec.gold || []).forEach(t => {
+      amounts.push({ iso: d.iso, cents: t.cents });
+      if (b === 'gold') { positions += t.pos.length; fees += t.pos.length * t.fee; }
+    });
+  });
+  const n = amounts.length;
+  const pick = (arr, key, better) => arr.reduce((a, x) => (!a || better(x[key], a[key]) ? x : a), null);
+  const base = s0 <= c.endN && s0 >= c.startN ? c.series[s0 - c.startN].before : c.balance;
+  const nDays = curve.length;
+  let cagr = null;
+  if (nDays >= ANNUAL_MIN_DAYS) cagr = r <= 0 ? -1 : Math.pow(r, 365 / nDays) - 1;
+  return {
+    s0, base, pl: cum, ret: nDays ? r - 1 : null, cagr, nDays, n,
+    wins: amounts.filter(t => t.cents > 0).length,
+    tdays: days.length, days, curve, maxDD,
+    bestTrade: pick(amounts, 'cents', (x, y) => x > y), worstTrade: pick(amounts, 'cents', (x, y) => x < y),
+    bestDay: pick(days, 'sum', (x, y) => x > y), worstDay: pick(days, 'sum', (x, y) => x < y),
+    positions, fees
+  };
+}
+
+function standardPeriods() {
+  const c = state.calc, t = c.todayN;
+  const mon = t - weekdayMon0(t);
+  const ty = +fromDayNum(t).slice(0, 4), tm = +fromDayNum(t).slice(5, 7) - 1;
+  const [mA, mB] = monthRange(ty, tm);
+  const [lA, lB] = monthRange(tm === 0 ? ty - 1 : ty, tm === 0 ? 11 : tm - 1);
+  return [
+    { title: 'Heute', a: t, b: t },
+    { title: 'Diese Woche', a: mon, b: mon + 6 },
+    { title: 'Letzte Woche', a: mon - 7, b: mon - 1 },
+    { title: 'Dieser Monat', a: mA, b: mB },
+    { title: 'Letzter Monat', a: lA, b: lB },
+    { title: 'Gesamt', a: c.startN, b: c.endN }
+  ];
+}
+
+/** Kleine Zeile „BTC-Bot +x € · Gold-Bot +y €" (Dashboard / Auswertung) */
+function botSplitHTML(fromN, toN, withPct = false) {
+  if (!state.calc.goldActive) return '';
+  return `<div class="bot-split">${BOT_KEYS.map(b => {
+    const p = botPeriod(b, fromN, toN);
+    return `<span><i class="bdot" style="background:${botColor(b)}"></i>${esc(botName(b))} <b class="num ${p.empty ? '' : tone(p.pl)}">${p.empty ? '—' : money(p.pl, { sign: true })}</b>${withPct && !p.empty ? ` <span class="num ${tone(p.ret)}">${pct(p.ret)}</span>` : ''}</span>`;
+  }).join('')}</div>`;
+}
+
+const cellPL = (pl, ret, empty) => (empty ? '<span class="muted">—</span>' : `<b class="num ${tone(pl)}">${money(pl, { sign: true })}</b><small class="num ${tone(ret)}">${pct(ret)}</small>`);
+
+function renderBots() {
+  if (state.view !== 'bots') return;
+  const v = state.botView;
+  $$('#botSeg button').forEach(x => {
+    x.classList.toggle('on', x.dataset.bot === v);
+    if (x.dataset.bot !== 'all') x.innerHTML = `<i class="bdot" style="background:${botColor(x.dataset.bot)}"></i>${esc(botName(x.dataset.bot))}`;
+  });
+  if (v === 'btc' || v === 'gold') renderBotDetail(v); else renderBotsCompare();
+}
+
+function renderBotsCompare() {
+  const c = state.calc;
+  const S = { btc: botStats('btc'), gold: botStats('gold') };
+  const row = b => {
+    const x = S[b];
+    const started = b === 'btc' || c.goldActive;
+    return `<button class="type-row bot-row" data-bot-open="${b}" type="button">
+      <span class="type-badge bot ${b}">${botBadge(b)}</span>
+      <div><h4>${esc(botName(b))}</h4><p>${started ? `seit ${fmtDate(fromDayNum(x.s0))} · ${x.n} Trades · Treffer ${x.n ? pct(x.wins / x.n, { sign: false, digits: 0 }) : '—'}` : `startet am ${fmtDate(fromDayNum(x.s0))}`}</p></div>
+      <div class="pl num ${tone(x.pl)}">${money(x.pl, { sign: true })}<small class="${tone(x.ret)}">${started ? pct(x.ret) : '—'}</small></div>
+    </button>`;
+  };
+  const periods = standardPeriods();
+  const pRows = periods.map(p => {
+    const t = periodStats(p.a, p.b);
+    const cells = BOT_KEYS.map(b => { const x = botPeriod(b, p.a, p.b); return `<td>${cellPL(x.pl, x.ret, x.empty)}</td>`; }).join('');
+    return `<tr><td>${p.title}</td>${cells}<td>${cellPL(t.pl, t.ret, t.empty)}</td></tr>`;
+  }).join('');
+  const mRows = c.months.slice().reverse().map(m => {
+    const [y, mo] = m.key.split('-').map(Number);
+    const [, mEnd] = monthRange(y, mo - 1);
+    const goldEmpty = mEnd < c.goldStartN || !c.goldActive;
+    const [mStart] = monthRange(y, mo - 1);
+    const pb = botPeriod('btc', mStart, mEnd), pg = botPeriod('gold', mStart, mEnd);
+    return `<tr><td>${MONTHS_SHORT[mo - 1]} ${y}</td>
+      <td>${cellPL(pb.pl, pb.ret, pb.empty)}</td>
+      <td>${cellPL(pg.pl, pg.ret, goldEmpty || pg.empty)}</td>
+      <td>${cellPL(m.pl, m.ret, false)}</td></tr>`;
+  }).join('');
+  const head = `<tr><th></th>${BOT_KEYS.map(b => `<th><i class="bdot" style="background:${botColor(b)}"></i>${esc(botName(b))}</th>`).join('')}<th>Gesamt</th></tr>`;
+
+  $('#botsBody').innerHTML = `
+    <article class="card">
+      <div class="card-head"><div><h2>Gewinn nach Bot</h2><p>Seit Start des jeweiligen Bots · antippen für Details</p></div></div>
+      ${row('btc')}${row('gold')}
+      <div class="type-row total"><span class="type-badge bot all">Σ</span><div><h4>Gesamt</h4><p>${c.trades} Trades · Konto ${money(c.balance)}</p></div><div class="pl num ${tone(c.pl)}">${money(c.pl, { sign: true })}<small class="${tone(c.ret)}">${pct(c.ret)}</small></div></div>
+    </article>
+    <article class="card">
+      <div class="card-head"><div><h2>Kumulierter Gewinn</h2><p>Beitrag jedes Bots zum Konto</p></div></div>
+      <div class="chart" id="chBots"></div>
+      <div class="chart-legend"><span><i style="background:var(--accent)"></i>${esc(botName('btc'))}</span><span><i style="background:var(--gold)"></i>${esc(botName('gold'))}</span><span><i style="background:var(--muted)"></i>Gesamt</span></div>
+    </article>
+    <article class="card">
+      <div class="card-head"><div><h2>Zeiträume</h2><p>Gewinn und Rendite je Bot</p></div></div>
+      <table class="btable">${head}${pRows}</table>
+    </article>
+    <article class="card">
+      <div class="card-head"><div><h2>Monate</h2><p>Gewinn und zeitgewichtete Rendite je Bot</p></div></div>
+      <table class="btable">${head}${mRows}</table>
+    </article>
+    <p class="footnote">Beide Bots handeln auf demselben Kapital. Die Rendite ist zeitgewichtet: Jedes Tagesergebnis wird auf den Kontostand des Tages bezogen, Ein- und Auszahlungen zählen nicht als Gewinn (beim Gold-Bot ab Starttag). Die Gewinne in € ergeben zusammen genau den Gesamtgewinn.</p>`;
+
+  const host = $('#chBots');
+  if (!c.trades) { emptyChart(host); return; }
+  let cb = 0, cg = 0, ct = 0;
+  const vb = [0], vg = [0], vt = [0];
+  const tips = [`<div class="t">Start · ${fmtDate(state.settings.startDate)}</div><b>${money(0, { sign: true })}</b>`];
+  c.series.forEach(d => {
+    cb += d.btc; cg += d.gold; ct += d.sum;
+    vb.push(cb); vg.push(cg); vt.push(ct);
+    tips.push(`<div class="t">${fmtDate(d.iso, { weekday: true })}</div><div class="num">${esc(botName('btc'))} <b class="${tone(cb)}">${money(cb, { sign: true })}</b></div><div class="num">${esc(botName('gold'))} <b class="${tone(cg)}">${money(cg, { sign: true })}</b></div><div class="num muted">Gesamt ${money(ct, { sign: true })}</div>`);
+  });
+  multiLineChart(host, {
+    labels: ['Start', ...c.series.map(d => fmtDate(d.iso, { year: false }))], tips, base: 0, fmtAxis: axisEUR, aria: 'Kumulierter Gewinn je Bot',
+    series: [{ vals: vt, color: 'var(--muted)', width: 1.5 }, { vals: vb, color: 'var(--accent)', width: 2.3 }, { vals: vg, color: 'var(--gold)', width: 2.3 }]
+  });
+}
+
+function renderBotDetail(b) {
+  const c = state.calc;
+  const S = botStats(b);
+  const name = esc(botName(b));
+  if (b === 'gold' && !c.goldActive) {
+    $('#botsBody').innerHTML = `<article class="card"><h2 style="font-size:17px;font-weight:750">${name}</h2><p class="muted" style="margin-top:6px">Startet am ${fmtDate(fromDayNum(S.s0))}. Den Starttag änderst du unter Daten → Einstellungen.</p></article>`;
+    return;
+  }
+  const fee = state.settings.bots.goldFeeCents;
+  const tile = x => `<div class="kpi${x.wide ? ' wide' : ''}"><div class="k">${x.k}</div><div class="v num ${x.t || ''}">${x.v}</div><div class="s">${x.s}</div></div>`;
+  const tr = x => (x ? `${money(x.cents, { sign: true })}` : '—');
+  const k = [
+    { k: 'Rendite p.a.', v: S.cagr === null ? '—' : pct(S.cagr), t: tone(S.cagr), s: S.cagr === null ? `ab ${ANNUAL_MIN_DAYS} Tagen · Tag ${S.nDays}` : `annualisiert · ${S.nDays} Tage` },
+    { k: 'Trefferquote', v: S.n ? pct(S.wins / S.n, { sign: false, digits: 1 }) : '—', s: `${S.wins} von ${S.n} Trades im Plus` },
+    { k: 'Ø pro Trade', v: S.n ? money(Math.round(S.pl / S.n), { sign: true }) : '—', t: tone(S.pl), s: b === 'gold' && S.n ? `Ø ${nf1.format(S.positions / S.n)} Positionen je Trade` : `${S.n} Trades` },
+    { k: 'Handelstage', v: nf0.format(S.tdays), s: S.tdays ? `Ø ${nf2.format(S.n / S.tdays)} Trades pro Tag` : `von ${S.nDays} Tagen` },
+    { k: 'Bester Trade', v: tr(S.bestTrade), t: S.bestTrade && tone(S.bestTrade.cents), s: S.bestTrade ? fmtDate(S.bestTrade.iso) : '–' },
+    { k: 'Schlechtester Trade', v: tr(S.worstTrade), t: S.worstTrade && tone(S.worstTrade.cents), s: S.worstTrade ? fmtDate(S.worstTrade.iso) : '–' },
+    { k: 'Bester Tag', v: S.bestDay ? money(S.bestDay.sum, { sign: true }) : '—', t: S.bestDay && tone(S.bestDay.sum), s: S.bestDay ? `${fmtDate(S.bestDay.iso)} · ${S.bestDay.n} Trades` : '–' },
+    { k: 'Schlechtester Tag', v: S.worstDay ? money(S.worstDay.sum, { sign: true }) : '—', t: S.worstDay && tone(S.worstDay.sum), s: S.worstDay ? `${fmtDate(S.worstDay.iso)} · ${S.worstDay.n} Trades` : '–' },
+    { k: 'Größter Rückgang', v: S.maxDD.cents ? money(S.maxDD.cents) : '—', t: tone(S.maxDD.cents), s: S.maxDD.date ? `vom bisherigen Hoch · ${fmtDate(S.maxDD.date)}` : 'bisher keiner', wide: true }
+  ];
+  if (b === 'gold') {
+    k.push({ k: 'Gebühren', v: money(-S.fees), s: `${S.positions} Positionen · bereits abgezogen` });
+    k.push({ k: 'Vor Gebühren', v: money(S.pl + S.fees, { sign: true }), t: tone(S.pl + S.fees), s: 'Summe der MetaTrader-Ergebnisse' });
+  } else {
+    const bt = c.byType;
+    k.push({ k: 'Upstream', v: money(bt.up.sum, { sign: true }), t: tone(bt.up.sum), s: `${bt.up.n} Trades` });
+    k.push({ k: 'Downstream', v: money(bt.down.sum, { sign: true }), t: tone(bt.down.sum), s: `${bt.down.n} Trades` });
+  }
+  const pRows = standardPeriods().map(p => {
+    const x = botPeriod(b, p.a, p.b);
+    return `<tr><td>${p.title}</td><td>${x.empty ? '<span class="muted">—</span>' : `<b class="num ${tone(x.pl)}">${money(x.pl, { sign: true })}</b>`}</td><td class="num ${x.empty ? '' : tone(x.ret)}">${x.empty ? '—' : pct(x.ret)}</td><td class="num">${x.empty ? '—' : x.n}</td></tr>`;
+  }).join('');
+  const share = c.pl > 0 && S.pl > 0 ? S.pl / c.pl : null;
+
+  $('#botsBody').innerHTML = `
+    <article class="card hero">
+      <div class="hero-label"><span>Gewinn ${name}</span><span class="small">seit ${fmtDate(fromDayNum(S.s0))}</span></div>
+      <div class="hero-balance num ${tone(S.pl)}">${money(S.pl, { sign: true })}</div>
+      <div class="chips">
+        <span class="chip num ${tone(S.ret)}" title="Rendite seit Start">${pct(S.ret)}</span>
+        <span class="chip num">${S.n} Trades${b === 'gold' ? ` · ${S.positions} Pos.` : ''}</span>
+        ${share !== null ? `<span class="chip num">${pct(share, { sign: false, digits: 0 })} vom Gesamtgewinn</span>` : ''}
+      </div>
+    </article>
+    <div class="kpis">${k.map(tile).join('')}</div>
+    <article class="card">
+      <div class="card-head"><div><h2>Gewinnverlauf</h2><p>Kumulierter Gewinn von ${name}</p></div></div>
+      <div class="chart" id="chBot"></div>
+    </article>
+    <article class="card">
+      <div class="card-head"><div><h2>Tagesergebnisse</h2><p>Summe je Handelstag</p></div></div>
+      <div class="chart" id="chBotDays"></div>
+    </article>
+    <article class="card">
+      <div class="card-head"><div><h2>Zeiträume</h2><p>${name} allein</p></div></div>
+      <table class="btable"><tr><th></th><th>Gewinn</th><th>Rendite</th><th>Trades</th></tr>${pRows}</table>
+    </article>
+    <p class="footnote">Rendite zeitgewichtet: jedes Tagesergebnis von ${name} ÷ Kontostand des Tages, verkettet ab ${fmtDate(fromDayNum(S.s0))}. Ein- und Auszahlungen zählen nicht als Gewinn.${b === 'gold' ? ` Ein Trade besteht aus mehreren Positionen; Gewinn = Summe der MetaTrader-Ergebnisse minus ${money(state.settings.bots.goldFeeCents)} Gebühr je Position.` : ''}</p>`;
+
+  if (!S.n) { emptyChart($('#chBot')); emptyChart($('#chBotDays')); return; }
+  lineChart($('#chBot'), {
+    pts: [{ v: 0, label: 'Start', tip: `<div class="t">Start · ${fmtDate(fromDayNum(S.s0))}</div><b>${money(0, { sign: true })}</b>` }]
+      .concat(S.curve.map(x => ({ v: x.cum, label: fmtDate(x.iso, { year: false }), tip: `<div class="t">${fmtDate(x.iso, { weekday: true })}</div><b class="num ${tone(x.cum)}">${money(x.cum, { sign: true })}</b><div class="num muted">${x.n ? `Tag ${money(x.day, { sign: true })} · ${x.n} Trades` : 'kein Trade'}</div>` }))),
+    base: 0, fmtAxis: axisEUR, aria: `Gewinnverlauf ${botName(b)}`
+  });
+  barChart($('#chBotDays'), {
+    items: S.days.map(x => ({ v: x.sum, label: fmtDate(x.iso, { year: false }), tip: `<div class="t">${fmtDate(x.iso, { weekday: true })}</div><b class="num ${tone(x.sum)}">${money(x.sum, { sign: true })}</b><div class="num muted">${x.n} Trades</div>` })),
+    fmtAxis: axisEUR, fmtVal: v => moneyCompact(v), aria: `Tagesergebnisse ${botName(b)}`
+  });
+}
+
+/* =========================================================
    DATENVERWALTUNG: Export / Import / Backups / Reset
    ========================================================= */
 function buildExport() {
@@ -2232,11 +3092,17 @@ function buildExport() {
     exportedAt: new Date().toISOString(),
     settings: {
       startDate: s.startDate, startCapital: s.startCapitalCents / 100, strongPct: s.strongPct,
-      costs: (s.costs || []).map(p => ({ from: p.from, monthly: p.cents / 100, day: p.day }))
+      costs: (s.costs || []).map(p => ({ from: p.from, monthly: p.cents / 100, day: p.day })),
+      bots: { btcName: s.bots.btcName, goldName: s.bots.goldName, goldStart: s.bots.goldStart, goldFee: s.bots.goldFeeCents / 100 }
     },
     days: Array.from(state.days.values())
       .sort((a, b) => (a.date < b.date ? -1 : 1))
-      .map(d => ({ date: d.date, trades: d.trades.map(t => ({ type: t.type, amount: t.cents / 100, note: t.note || '' })) }))
+      .map(d => ({
+        date: d.date,
+        trades: d.trades.map(t => ({ type: t.type, amount: t.cents / 100, note: t.note || '' })),
+        gold: (d.gold || []).map(g => ({ positions: g.pos.map(c => c / 100), fee: g.fee / 100, amount: g.cents / 100, note: g.note || '', ...(g.ts ? { ts: g.ts } : {}) })),
+        flows: (d.flows || []).map(f => ({ amount: f.cents / 100, note: f.note || '', ...(f.ts ? { ts: f.ts } : {}) }))
+      }))
   };
 }
 
@@ -2261,6 +3127,15 @@ function parseExport(obj) {
       return { from: p.from, cents, day };
     }));
   }
+  if (s.bots !== undefined) {
+    const b = s.bots || {};
+    const nb = { ...(settings.bots || DEFAULT_SETTINGS.bots) };
+    if (typeof b.btcName === 'string' && b.btcName.trim()) nb.btcName = b.btcName.trim().slice(0, 20);
+    if (typeof b.goldName === 'string' && b.goldName.trim()) nb.goldName = b.goldName.trim().slice(0, 20);
+    if (b.goldStart !== undefined) { if (!isISODate(b.goldStart)) throw new Error('Ungültiges Startdatum für Bot 2.'); nb.goldStart = b.goldStart; }
+    if (b.goldFee !== undefined) { const f = Math.round(Number(b.goldFee) * 100); if (Number.isFinite(f) && f >= 0) nb.goldFeeCents = f; }
+    settings.bots = nb;
+  }
   const seen = new Set();
   const startN = toDayNum(settings.startDate);
   const days = obj.days.map((d, k) => {
@@ -2268,9 +3143,10 @@ function parseExport(obj) {
     if (seen.has(d.date)) throw new Error(`Datum ${fmtDate(d.date)} kommt doppelt vor.`);
     seen.add(d.date);
     if (toDayNum(d.date) < startN) throw new Error(`${fmtDate(d.date)} liegt vor dem Startdatum.`);
-    if (!Array.isArray(d.trades)) throw new Error(`${fmtDate(d.date)}: Trades fehlen.`);
-    if (d.trades.length > MAX_TRADES) throw new Error(`${fmtDate(d.date)}: mehr als ${MAX_TRADES} Trades.`);
-    const trades = d.trades.map((t, j) => {
+    const trList = Array.isArray(d.trades) ? d.trades : Array.isArray(d.gold) || Array.isArray(d.flows) ? [] : null;
+    if (!trList) throw new Error(`${fmtDate(d.date)}: Trades fehlen.`);
+    if (trList.length > MAX_TRADES) throw new Error(`${fmtDate(d.date)}: mehr als ${MAX_TRADES} Trades.`);
+    const trades = trList.map((t, j) => {
       const ty = String(t && t.type || '').toLowerCase();
       const type = ty === 'up' || ty === 'upstream' ? 'up' : ty === 'down' || ty === 'downstream' ? 'down' : null;
       if (!type) throw new Error(`${fmtDate(d.date)}, Trade ${j + 1}: unbekannter Typ.`);
@@ -2280,18 +3156,46 @@ function parseExport(obj) {
       else throw new Error(`${fmtDate(d.date)}, Trade ${j + 1}: ungültiger Betrag.`);
       return { type, cents: cents || 0, note: typeof t.note === 'string' ? t.note.slice(0, 500) : '' };
     });
-    return { date: d.date, trades, updatedAt: Date.now() };
-  }).filter(d => d.trades.length);
+    const gold = (Array.isArray(d.gold) ? d.gold : []).map((g, j) => {
+      const where = `${fmtDate(d.date)}, Gold-Trade ${j + 1}`;
+      const num = v => v !== '' && v !== null && v !== undefined && Number.isFinite(Number(v));
+      const base = { note: g && typeof g.note === 'string' ? g.note.slice(0, 200) : '', ts: g && Number.isFinite(g.ts) ? g.ts : 0 };
+      if (g && Array.isArray(g.positions)) {
+        if (!g.positions.length || g.positions.length > MAX_POS || !g.positions.every(num)) throw new Error(`${where}: ungültige Positionen.`);
+        const pos = g.positions.map(v => Math.round(Number(v) * 100) || 0);
+        const fee = num(g.fee) && Number(g.fee) >= 0 ? Math.round(Number(g.fee) * 100) : 0;
+        return { pos, fee, cents: goldNet(pos, fee), ...base };
+      }
+      let cents;
+      if (g && Number.isFinite(g.cents)) cents = Math.round(g.cents);
+      else if (g && num(g.amount)) cents = Math.round(Number(g.amount) * 100);
+      else throw new Error(`${where}: ungültiger Betrag.`);
+      return { pos: [cents || 0], fee: 0, cents: cents || 0, ...base };
+    });
+    if (gold.length > MAX_GOLD) throw new Error(`${fmtDate(d.date)}: mehr als ${MAX_GOLD} Gold-Trades.`);
+    const flows = (Array.isArray(d.flows) ? d.flows : []).map((f, j) => {
+      const v = f && f.amount !== '' && f.amount !== null ? Number(f.amount) : NaN;
+      if (!Number.isFinite(v) || Math.round(v * 100) === 0) throw new Error(`${fmtDate(d.date)}, Ein-/Auszahlung ${j + 1}: ungültiger Betrag.`);
+      return { cents: Math.round(v * 100), note: typeof f.note === 'string' ? f.note.slice(0, 200) : '', ts: Number.isFinite(f.ts) ? f.ts : 0 };
+    });
+    return { date: d.date, trades, gold, flows, updatedAt: Date.now() };
+  }).filter(d => d.trades.length || d.gold.length || d.flows.length);
   return { settings, days };
 }
 
 async function applyData(parsed) {
+  // Import / Backup / Reset: fehlende Tage gelten auch auf den anderen Geräten als gelöscht
+  const keep = new Set(parsed.days.map(d => d.date));
+  state.days.forEach((_, iso) => { if (!keep.has(iso)) syncNoteDeleted(iso); });
+  parsed.days.forEach(d => syncNoteSaved(d.date));
+  parsed.settings.syncAt = Date.now();
   await DB.replaceAll(parsed.days, parsed.settings);
   state.settings = parsed.settings;
   state.days = new Map(parsed.days.map(d => [d.date, d]));
   state.customRange = null;
   refresh({ resetMonth: true });
   fillSettingsForm();
+  syncTouched();
 }
 
 function hashStr(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
@@ -2299,7 +3203,7 @@ function dataSig(exp) { return hashStr(JSON.stringify({ s: exp.settings, d: exp.
 
 async function createBackup(reason) {
   const data = buildExport();
-  const trades = data.days.reduce((a, d) => a + d.trades.length, 0);
+  const trades = data.days.reduce((a, d) => a + d.trades.length + (d.gold ? d.gold.length : 0), 0);
   await DB.put('backups', { createdAt: Date.now(), reason, sig: dataSig(data), days: data.days.length, trades, data });
   const all = (await DB.getAll('backups')).sort((a, b) => b.createdAt - a.createdAt);
   for (const b of all.slice(MAX_BACKUPS)) await DB.del('backups', b.id);
@@ -2381,7 +3285,7 @@ async function importJSON(file) {
     toast(e instanceof SyntaxError ? 'Datei ist kein gültiges JSON' : (e.message || 'Import fehlgeschlagen'), true);
     return;
   }
-  const trades = parsed.days.reduce((a, d) => a + d.trades.length, 0);
+  const trades = parsed.days.reduce((a, d) => a + d.trades.length + (d.gold ? d.gold.length : 0), 0);
   const ok = await confirmDialog({
     title: 'Daten importieren?',
     text: `Die Datei enthält <b>${parsed.days.length} Handelstage</b> mit <b>${trades} Trades</b> (Start ${fmtDate(parsed.settings.startDate)}, ${money(parsed.settings.startCapitalCents)}). Deine aktuellen Daten werden ersetzt – vorher wird automatisch ein Backup angelegt.`,
@@ -2407,7 +3311,7 @@ async function resetAll() {
     if (!r.checked && state.days.size) await createBackup('Vor Zurücksetzen');
     if (r.checked) await DB.clear('backups');
     const theme = state.settings.theme;
-    await applyData({ settings: { ...DEFAULT_SETTINGS, costs: cleanCosts(DEFAULT_SETTINGS.costs), theme }, days: [] });
+    await applyData({ settings: { ...DEFAULT_SETTINGS, costs: cleanCosts(DEFAULT_SETTINGS.costs), bots: { ...DEFAULT_SETTINGS.bots }, theme }, days: [] });
     await renderBackups();
     toast('Alle Daten wurden zurückgesetzt');
   } catch (e) { toast('Zurücksetzen fehlgeschlagen', true); }
@@ -2419,6 +3323,10 @@ function fillSettingsForm() {
   $('#setStart').value = s.startDate;
   $('#setCapital').value = nf2.format(s.startCapitalCents / 100);
   $('#setStrong').value = nf2.format(s.strongPct).replace(/,00$/, '');
+  $('#setBtcName').value = s.bots.btcName;
+  $('#setGoldName').value = s.bots.goldName;
+  $('#setGoldStart').value = s.bots.goldStart;
+  $('#setGoldFee').value = nf2.format(s.bots.goldFeeCents / 100);
   $$('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.theme === s.theme));
 }
 async function saveSettingsForm() {
@@ -2432,7 +3340,13 @@ async function saveSettingsForm() {
   const strong = st ? st.cents / 100 : NaN;
   if (!(strong > 0 && strong <= 100)) { toast('Schwelle muss zwischen 0 und 100 % liegen', true); return; }
   const theme = ($('#themeSeg button.on') || {}).dataset?.theme || 'dark';
-  state.settings = { ...state.settings, startDate: sd, startCapitalCents: cap.cents, strongPct: strong, theme };
+  const bn1 = $('#setBtcName').value.trim().slice(0, 20), bn2 = $('#setGoldName').value.trim().slice(0, 20);
+  if (!bn1 || !bn2) { toast('Bitte beide Bot-Namen eintragen', true); return; }
+  const gs = $('#setGoldStart').value;
+  if (!isISODate(gs) || gs < sd) { toast('Start Bot 2 muss ein gültiges Datum ab dem Startdatum sein', true); return; }
+  const gf = parseAmount($('#setGoldFee').value);
+  if (!gf || gf.neg) { toast('Bitte gültige Gebühr je Position eingeben', true); return; }
+  state.settings = { ...state.settings, startDate: sd, startCapitalCents: cap.cents, strongPct: strong, theme, bots: { btcName: bn1, goldName: bn2, goldStart: gs, goldFeeCents: gf.cents } };
   await saveSettings();
   applyTheme();
   state.customRange = null;
@@ -2472,7 +3386,8 @@ function setView(v) {
   if (v === 'charts') requestAnimationFrame(renderCharts);
   if (v === 'stats') renderStats();
   if (v === 'net') requestAnimationFrame(renderNet);
-  if (v === 'data') { updateStorageInfo(); updatePersistNote(); renderBackups(); }
+  if (v === 'bots') requestAnimationFrame(renderBots);
+  if (v === 'data') { updateStorageInfo(); updatePersistNote(); renderBackups(); renderCashOverview(); renderSyncGroup(); }
   if (v === 'calendar') renderSpark();
   ls.set('bj.view', v);
 }
@@ -2493,7 +3408,8 @@ function refresh({ resetMonth = false } = {}) {
   if (state.view === 'stats') renderStats();
   if (state.view === 'charts') renderCharts();
   if (state.view === 'net') renderNet();
-  if (state.view === 'data') updateStorageInfo();
+  if (state.view === 'bots') renderBots();
+  if (state.view === 'data') { updateStorageInfo(); renderCashOverview(); }
 }
 
 /* =========================================================
@@ -2614,6 +3530,31 @@ function bindEvents() {
     if (r) restoreBackup(+r.dataset.restore);
   });
   $('#btnReset').addEventListener('click', resetAll);
+  $('#cashOverview').addEventListener('click', e => {
+    if (e.target.closest('#btnCashNew')) {
+      const t = todayISO();
+      if (toDayNum(t) < state.calc.startN) { toast(`Start ist am ${fmtDate(state.settings.startDate)}`, true); return; }
+      openDay(t, { tab: 'cash', focus: true });
+      return;
+    }
+    const r = e.target.closest('[data-cash-day]');
+    if (r) openDay(r.dataset.cashDay, { tab: 'cash' });
+  });
+  $('#botSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-bot]');
+    if (!b || b.dataset.bot === state.botView) return;
+    state.botView = b.dataset.bot;
+    ls.set('bj.botView', state.botView);
+    renderBots();
+  });
+  $('#botsBody').addEventListener('click', e => {
+    const r = e.target.closest('[data-bot-open]');
+    if (!r) return;
+    state.botView = r.dataset.botOpen;
+    ls.set('bj.botView', state.botView);
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    renderBots();
+  });
   $('#costPlans').addEventListener('click', e => {
     if (e.target.closest('#addPlan')) return costPlanDialog(null);
     const r = e.target.closest('[data-plan]');
@@ -2636,13 +3577,468 @@ function bindEvents() {
   let rt = null;
   window.addEventListener('resize', () => {
     clearTimeout(rt);
-    rt = setTimeout(() => { renderSpark(); renderCharts(); renderNet(); }, 160);
+    rt = setTimeout(() => { renderSpark(); renderCharts(); renderNet(); renderBots(); }, 160);
   });
   // Tageswechsel / Rückkehr in die App → neu berechnen
   let lastDay = todayISO();
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && todayISO() !== lastDay) { lastDay = todayISO(); refresh(); }
   });
+}
+
+/* =========================================================
+   ONLINE-SYNC: verschlüsselte Datei im eigenen GitHub-Repo
+   (Zweig „journal-data" → die Seite selbst wird nicht neu gebaut)
+   ========================================================= */
+const SYNC_BRANCH = 'journal-data';
+const SYNC_FILE = 'bot-journal.enc.json';
+const KDF_ITER = 250000;
+const te = new TextEncoder(), td = new TextDecoder();
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function b64(bytes) { const a = new Uint8Array(bytes); let s = ''; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); }
+const unb64 = str => Uint8Array.from(atob(String(str).replace(/\s/g, '')), ch => ch.charCodeAt(0));
+
+const keyCache = new Map();
+async function deriveKey(pw, salt, iter) {
+  const k = `${pw}|${b64(salt)}|${iter}`;
+  if (keyCache.has(k)) return keyCache.get(k);
+  const base = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  keyCache.set(k, key);
+  return key;
+}
+async function gzip(bytes) {
+  if (typeof CompressionStream === 'undefined') return null;
+  try { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); } catch { return null; }
+}
+async function gunzip(bytes) {
+  if (typeof DecompressionStream === 'undefined') throw new Error('Dieser Browser ist zu alt für die Online-Daten – bitte aktualisieren');
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+}
+/** JSON → gzip → AES-256-GCM (Schlüssel aus Passwort per PBKDF2) */
+async function sealJSON(obj, pw, saltB64) {
+  const raw = te.encode(JSON.stringify(obj));
+  const z = await gzip(raw);
+  const salt = saltB64 ? unb64(saltB64) : crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(pw, salt, KDF_ITER);
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, z || raw);
+  return { alg: 'AES-GCM', kdf: 'PBKDF2-SHA256', iter: KDF_ITER, salt: b64(salt), iv: b64(iv), z: z ? 'gzip' : null, ct: b64(ct) };
+}
+async function openJSON(box, pw) {
+  const key = await deriveKey(pw, unb64(box.salt), box.iter || KDF_ITER);
+  let pt;
+  try { pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, key, unb64(box.ct))); }
+  catch { throw Object.assign(new Error('Sync-Passwort passt nicht zu den Online-Daten'), { code: 'pw' }); }
+  if (box.z === 'gzip') pt = await gunzip(pt);
+  return JSON.parse(td.decode(pt));
+}
+
+/* --- Zustand (Zugangsdaten nur auf diesem Gerät, nie im Export) --- */
+const freshSyncMeta = () => ({ tomb: {}, sha: null, lastOk: 0, lastError: null, dirty: false, linked: false });
+const sync = { cfg: null, meta: freshSyncMeta(), busy: false, again: false, timer: null, status: 'off', lastRun: 0 };
+const syncOn = () => !!(sync.cfg && sync.cfg.owner && sync.cfg.repo && sync.cfg.token && sync.cfg.pw && sync.meta.linked);
+
+async function loadSyncState() {
+  try {
+    const meta = await DB.getAll('meta');
+    const c = meta.find(m => m.key === 'syncCfg'), m = meta.find(x => x.key === 'sync');
+    sync.cfg = c ? c.value : null;
+    sync.meta = { ...freshSyncMeta(), ...(m ? m.value : {}) };
+    if (!sync.meta.tomb || typeof sync.meta.tomb !== 'object') sync.meta.tomb = {};
+  } catch { /* ohne Sync weiter */ }
+  setSyncStatus(syncOn() ? (sync.meta.lastError ? 'error' : 'ok') : 'off');
+}
+const saveSyncMeta = () => DB.put('meta', { key: 'sync', value: sync.meta }).catch(() => {});
+const saveSyncCfg = () => DB.put('meta', { key: 'syncCfg', value: sync.cfg });
+
+/* Haken für lokale Änderungen */
+function syncNoteSaved(date) { if (syncOn()) delete sync.meta.tomb[date]; }
+function syncNoteDeleted(date) { if (syncOn()) sync.meta.tomb[date] = Date.now(); }
+function syncTouched() {
+  if (!syncOn()) return;
+  sync.meta.dirty = true;
+  if (sync.busy) sync.again = true;
+  saveSyncMeta();
+  syncSoon();
+}
+function syncSoon(delay = 1200) {
+  if (!syncOn()) return;
+  clearTimeout(sync.timer);
+  sync.timer = setTimeout(() => runSync(), delay);
+}
+
+/* --- GitHub-API --- */
+function cloudCfgFromLocation() {
+  const host = location.hostname;
+  if (!/\.github\.io$/i.test(host)) return { owner: '', repo: '' };
+  const seg = location.pathname.split('/').filter(Boolean);
+  return { owner: host.split('.')[0], repo: seg.length && !/\.html?$/i.test(seg[0]) ? seg[0] : host };
+}
+async function gh(method, url, body) {
+  const c = sync.cfg;
+  try {
+    return await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}${url}`, {
+      method,
+      headers: { Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github+json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+      cache: 'no-store'
+    });
+  } catch { throw Object.assign(new Error('Keine Verbindung zu GitHub'), { net: true }); }
+}
+function ghError(r) {
+  if (r.status === 401) return new Error('Token ungültig oder abgelaufen – neuen Token eintragen');
+  if (r.status === 403) return new Error('Kein Schreibzugriff – Token braucht „Contents: Read and write" für dieses Repo');
+  if (r.status === 404) return new Error('Repo nicht gefunden oder Token hat keinen Zugriff darauf');
+  return new Error('GitHub-Fehler ' + r.status);
+}
+/** Lädt die Online-Datei → { sha, text } oder null, wenn es noch keine gibt */
+async function ghGetFile() {
+  const r = await gh('GET', `/contents/${SYNC_FILE}?ref=${SYNC_BRANCH}`);
+  if (r.status === 404) {
+    const repo = await gh('GET', '');
+    if (!repo.ok) throw ghError(repo);
+    return null;
+  }
+  if (!r.ok) throw ghError(r);
+  const j = await r.json();
+  let content = j.encoding === 'base64' && j.content ? j.content : null;
+  if (!content) { // Dateien > 1 MB liefert die Contents-API ohne Inhalt
+    const b = await gh('GET', `/git/blobs/${j.sha}`);
+    if (!b.ok) throw ghError(b);
+    content = (await b.json()).content;
+  }
+  return { sha: j.sha, text: td.decode(unb64(content)) };
+}
+async function ghEnsureBranch() {
+  const r = await gh('GET', `/git/ref/heads/${SYNC_BRANCH}`);
+  if (r.ok) return;
+  if (r.status !== 404) throw ghError(r);
+  const repo = await gh('GET', '');
+  if (!repo.ok) throw ghError(repo);
+  const def = (await repo.json()).default_branch || 'main';
+  const h = await gh('GET', `/git/ref/heads/${encodeURIComponent(def)}`);
+  if (!h.ok) throw ghError(h);
+  const c = await gh('POST', '/git/refs', { ref: 'refs/heads/' + SYNC_BRANCH, sha: (await h.json()).object.sha });
+  if (!c.ok && c.status !== 422) throw ghError(c);
+}
+/** Schreibt die Datei; { conflict:true }, wenn sie inzwischen von einem anderen Gerät geändert wurde */
+async function ghPutFile(text, sha) {
+  if (!sha) await ghEnsureBranch();
+  const r = await gh('PUT', `/contents/${SYNC_FILE}`, {
+    message: `Bot Journal Sync ${fmtDateTime(Date.now())}`,
+    content: b64(te.encode(text)),
+    branch: SYNC_BRANCH,
+    ...(sha ? { sha } : {})
+  });
+  if (r.ok) return { sha: (await r.json()).content.sha };
+  if (r.status === 409 || r.status === 422) return { conflict: true };
+  throw ghError(r);
+}
+
+/* --- Zusammenführen: pro Tag gewinnt die neueste Änderung, Löschungen als Grabstein --- */
+const toWire = rec => ({ t: rec.trades, g: rec.gold || [], f: rec.flows || [], u: rec.updatedAt || 0 });
+const fromWire = (iso, w) => ({ date: iso, trades: cleanTrades(w.t), gold: cleanGold(w.g), flows: cleanFlows(w.f), updatedAt: Number(w.u) || 0 });
+const recSig = r => (r ? JSON.stringify([r.trades, r.gold || [], r.flows || []]) : '');
+const wireSettings = () => buildExport().settings;
+
+function mergeDocs(doc, replace) {
+  const rd = (doc && doc.days) || {}, rt = (doc && doc.tomb) || {}, lt = sync.meta.tomb;
+  const dates = new Set([...state.days.keys(), ...Object.keys(lt), ...Object.keys(rd), ...Object.keys(rt)]);
+  const out = { app: 'bot-journal', v: 1, days: {}, tomb: {}, settings: null, settingsAt: 0 };
+  const apply = [];
+  let push = !doc;
+  for (const iso of dates) {
+    if (!isISODate(iso)) continue;
+    const L = state.days.get(iso), R = rd[iso] ? fromWire(iso, rd[iso]) : null;
+    const lv = L ? { rec: L, u: L.updatedAt || 0 } : { rec: null, u: Number.isFinite(lt[iso]) ? lt[iso] : -1 };
+    const rv = R ? { rec: R, u: R.updatedAt } : { rec: null, u: Number.isFinite(rt[iso]) ? rt[iso] : -1 };
+    const same = recSig(lv.rec) === recSig(rv.rec);
+    let win;
+    if (replace) win = 'r';
+    else if (rv.u > lv.u) win = 'r';
+    else if (lv.u > rv.u) win = 'l';
+    else win = same ? 'eq' : 'l';
+    const w = win === 'r' ? rv : lv;
+    if (w.rec) out.days[iso] = toWire(w.rec);
+    else if (w.u >= 0) out.tomb[iso] = w.u;
+    if (win === 'r' && (!same || (!rv.rec && rv.u >= 0 && lt[iso] !== rv.u))) apply.push({ iso, rec: rv.rec, u: rv.u, force: replace });
+    if (win === 'l' && (!same || lv.u !== rv.u)) push = true;
+  }
+  // Einstellungen: neuerer Stand gewinnt (Darstellung bleibt je Gerät)
+  const lu = state.settings.syncAt || 0, ru = doc ? Number(doc.settingsAt) || 0 : -1;
+  let settings = null;
+  if (doc && doc.settings && (replace || ru > lu)) { settings = doc.settings; out.settings = doc.settings; out.settingsAt = ru; }
+  else { out.settings = wireSettings(); out.settingsAt = lu; if (!doc || lu > ru) push = true; }
+  if (replace) push = false;
+  return { out, apply, settings, settingsAt: ru, push };
+}
+
+/** Übernimmt Änderungen vom anderen Gerät; gibt die Zahl geänderter Tage zurück */
+async function applyRemote(m) {
+  const sheetOpen = $('#sheet').classList.contains('show');
+  let n = 0;
+  for (const a of m.apply) {
+    if (sheetOpen && editor.date === a.iso) { sync.deferred = true; continue; } // nach dem Schließen nachholen
+    const cur = state.days.get(a.iso);
+    const curU = cur ? cur.updatedAt || 0 : Number.isFinite(sync.meta.tomb[a.iso]) ? sync.meta.tomb[a.iso] : -1;
+    if (!a.force && curU > a.u) continue; // hier inzwischen neuer
+    if (a.rec && (a.rec.trades.length || a.rec.gold.length || a.rec.flows.length)) {
+      await DB.put('days', a.rec);
+      state.days.set(a.iso, a.rec);
+      delete sync.meta.tomb[a.iso];
+      if (recSig(cur) !== recSig(a.rec)) n++;
+    } else {
+      if (cur) { await DB.del('days', a.iso); state.days.delete(a.iso); n++; }
+      if (a.u >= 0) sync.meta.tomb[a.iso] = a.u; else delete sync.meta.tomb[a.iso];
+    }
+  }
+  let sChanged = false;
+  if (m.settings) {
+    try {
+      const s = parseExport({ settings: m.settings, days: [] }).settings;
+      s.theme = state.settings.theme;
+      s.syncAt = m.settingsAt;
+      sChanged = JSON.stringify(wireSettings()) !== JSON.stringify(m.settings);
+      await DB.put('meta', { key: 'settings', value: s });
+      state.settings = s;
+    } catch { /* ungültige Online-Einstellungen ignorieren */ }
+  }
+  if (n || sChanged) {
+    refresh();
+    fillSettingsForm();
+    if (state.view === 'data') { updateStorageInfo(); renderCashOverview(); }
+  }
+  return n + (sChanged ? 1 : 0);
+}
+
+/** Ein Abgleich: holen → entschlüsseln → zusammenführen → ggf. hochladen */
+async function runSync({ manual = false, link = null } = {}) {
+  if (!syncOn()) return false;
+  if (sync.busy) { sync.again = true; return false; }
+  sync.busy = true;
+  sync.again = false;
+  sync.deferred = false;
+  clearTimeout(sync.timer);
+  sync.lastRun = Date.now();
+  if (manual || sync.meta.dirty) setSyncStatus('pending');
+  let done = false, changed = 0, error = null;
+  try {
+    if (!window.crypto || !crypto.subtle) throw new Error('Verschlüsselung nur über https verfügbar');
+    for (let attempt = 0; attempt < 4 && !done; attempt++) {
+      const remote = await ghGetFile();
+      if (!link && !manual && !sync.meta.dirty && remote && remote.sha === sync.meta.sha) { done = true; break; }
+      let doc = null;
+      if (remote) {
+        let outer = null;
+        try { outer = JSON.parse(remote.text); } catch { /* unten */ }
+        if (!outer || outer.app !== 'bot-journal' || !outer.box) throw new Error('Online-Datei ist beschädigt oder gehört nicht zum Bot Journal');
+        doc = await openJSON(outer.box, sync.cfg.pw);
+        sync.cfg.salt = outer.box.salt;
+      }
+      const replace = !!(link && link.replace && doc);
+      const m = mergeDocs(doc, replace);
+      changed += await applyRemote(m);
+      if (m.push) {
+        setSyncStatus('pending');
+        const box = await sealJSON(m.out, sync.cfg.pw, sync.cfg.salt);
+        sync.cfg.salt = box.salt;
+        const text = JSON.stringify({ app: 'bot-journal', kind: 'sync', v: 1, updatedAt: new Date().toISOString(), box });
+        const r = await ghPutFile(text, remote ? remote.sha : null);
+        if (r.conflict) { await wait(500 * (attempt + 1)); continue; } // anderes Gerät war schneller → neu holen und mischen
+        sync.meta.sha = r.sha;
+      } else sync.meta.sha = remote ? remote.sha : null;
+      done = true;
+    }
+    if (!done) throw new Error('Gleichzeitige Änderung – bitte gleich nochmal synchronisieren');
+    // offen bleibt nur, was während des Abgleichs neu eingetragen oder wegen offenem Tagesfenster zurückgestellt wurde
+    sync.meta.dirty = sync.again || sync.deferred;
+    sync.meta.lastOk = Date.now();
+    sync.meta.lastError = null;
+    setSyncStatus('ok');
+    if (changed && !link) toast(`Vom anderen Gerät aktualisiert`);
+  } catch (e) {
+    error = e;
+    const net = e && e.net;
+    sync.meta.lastError = net ? null : (e && e.message) || String(e);
+    setSyncStatus(net ? 'offline' : 'error');
+  } finally {
+    if (sync.cfg && sync.meta.linked && !(link && error)) { try { await saveSyncCfg(); } catch { /* egal */ } saveSyncMeta(); }
+    sync.busy = false;
+    renderSyncGroup();
+    if (sync.again) syncSoon(400);
+  }
+  if (link && error) throw error;
+  return done;
+}
+
+/* --- Statusanzeige (Punkt neben „Bot Journal") --- */
+function setSyncStatus(st) {
+  sync.status = st;
+  if (st === 'off') delete document.body.dataset.sync; else document.body.dataset.sync = st;
+  const label = st === 'pending' ? 'Sync …' : st === 'error' ? 'Sync-Fehler' : st === 'offline' ? 'Offline' : 'Synchron';
+  $$('.brand .bsync').forEach(el => { el.textContent = st === 'off' ? '' : '· ' + label; });
+}
+
+function renderSyncGroup() {
+  const el = $('#syncGroup');
+  if (!el) return;
+  const about = $('#aboutText');
+  if (about) about.innerHTML = syncOn()
+    ? 'Daten liegen auf diesem Gerät (IndexedDB) und verschlüsselt in deinem GitHub-Repo.<br>Token und Passwort bleiben auf deinen Geräten.'
+    : 'Alle Daten bleiben ausschließlich auf diesem Gerät (IndexedDB).<br>Keine Cloud, kein Konto, kein Tracking.';
+  if (syncOn()) {
+    const c = sync.cfg, m = sync.meta, st = sync.status;
+    const sub = st === 'pending' ? 'Synchronisiere …'
+      : st === 'error' ? `<span class="neg">${esc(m.lastError || 'Fehler')}</span>`
+      : st === 'offline' ? 'Offline – wird automatisch nachgeholt'
+      : m.lastOk ? `Zuletzt abgeglichen ${fmtDateTime(m.lastOk)}` : 'Verbunden';
+    el.innerHTML = `
+      <div class="row">
+        <span class="ri ${st === 'error' ? 'red' : 'green'}">${ICON.cloud}</span>
+        <span class="rt"><b>Verbunden mit ${esc(c.owner)}/${esc(c.repo)}</b><span>${sub}</span></span>
+      </div>
+      <button class="row" id="btnSyncNow" type="button"${sync.busy ? ' disabled' : ''}>
+        <span class="ri">${ICON.restore}</span>
+        <span class="rt"><b>Jetzt synchronisieren</b><span>Läuft sonst automatisch: beim Öffnen, nach jeder Eingabe und jede Minute</span></span>
+      </button>
+      <button class="row" id="btnSyncOff" type="button">
+        <span class="ri red">${ICON.close}</span>
+        <span class="rt"><b>Auf diesem Gerät trennen</b><span>Daten bleiben hier und online erhalten</span></span>
+      </button>`;
+    return;
+  }
+  if ($('#syToken', el)) return; // Formular steht schon (Eingaben behalten)
+  const loc = cloudCfgFromLocation();
+  el.innerHTML = `
+    <div class="setting">
+      <p class="footnote" style="margin:0">Handy und PC zeigen dieselben Daten, eintragen geht überall. Gespeichert wird <b>verschlüsselt</b> in deinem Repo (Zweig „${SYNC_BRANCH}") – deine Seite bleibt unverändert.</p>
+    </div>
+    <div class="setting">
+      <div class="row-2">
+        <label class="flabel" for="syOwner">GitHub-Name<input class="field" type="text" id="syOwner" value="${esc(loc.owner)}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label class="flabel" for="syRepo">Repository<input class="field" type="text" id="syRepo" value="${esc(loc.repo || 'BTC-BOT')}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      </div>
+    </div>
+    <div class="setting">
+      <label for="syToken">Zugriffs-Token</label>
+      <input class="field" type="password" id="syToken" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="footnote" style="margin:4px 0 0"><a id="syTokenLink" href="${tokenUrl(loc.owner)}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:650">Token bei GitHub erstellen ↗</a> – dort nur noch bei „Repository access" <b>Only select repositories → ${esc(loc.repo || 'BTC-BOT')}</b> wählen.</p>
+    </div>
+    <div class="setting">
+      <label for="syPw">Sync-Passwort</label>
+      <input class="field" type="password" id="syPw" placeholder="mind. 8 Zeichen" autocomplete="new-password">
+      <p class="footnote" style="margin:4px 0 0">Auf allen Geräten dasselbe. Ohne dieses Passwort kann niemand die Online-Daten lesen – auch du nicht, also gut merken.</p>
+    </div>
+    <div class="setting">
+      <button class="btn primary block" id="btnSyncOn" type="button">${ICON.cloud}Verbinden</button>
+    </div>`;
+}
+
+/** Vorausgefüllte GitHub-Seite: Name, 1 Jahr gültig, nur „Contents: Read and write" */
+function tokenUrl(owner) {
+  const q = new URLSearchParams({ name: 'Bot Journal Sync', description: 'Online-Sync für Bot Journal (nur Contents des Repos)', expires_in: '366', contents: 'write' });
+  if (owner) q.set('target_name', owner);
+  return 'https://github.com/settings/personal-access-tokens/new?' + q.toString();
+}
+
+async function syncConnect() {
+  const owner = $('#syOwner').value.trim(), repo = $('#syRepo').value.trim();
+  const token = $('#syToken').value.trim(), pw = $('#syPw').value;
+  if (!/^[A-Za-z0-9-]+$/.test(owner)) return toast('Bitte GitHub-Namen eingeben', true);
+  if (!/^[A-Za-z0-9._-]+$/.test(repo)) return toast('Bitte Repository-Namen eingeben', true);
+  if (token.length < 20) return toast('Bitte Zugriffs-Token einfügen', true);
+  if (pw.length < 8) return toast('Sync-Passwort: mindestens 8 Zeichen', true);
+  if (!window.crypto || !crypto.subtle) return toast('Verschlüsselung nur über https verfügbar', true);
+  const btn = $('#btnSyncOn');
+  const busy = on => { btn.disabled = on; btn.innerHTML = on ? 'Verbinde …' : `${ICON.cloud}Verbinden`; };
+  busy(true);
+  sync.cfg = { owner, repo, token, pw, salt: null };
+  sync.meta = freshSyncMeta();
+  try {
+    const remote = await ghGetFile();
+    let replace = false;
+    if (remote) {
+      let outer = null;
+      try { outer = JSON.parse(remote.text); } catch { /* unten */ }
+      if (!outer || !outer.box) throw new Error('Online-Datei ist beschädigt');
+      const doc = await openJSON(outer.box, pw); // prüft das Passwort
+      const rDates = Object.keys(doc.days || {}).sort();
+      if (state.days.size && rDates.length) {
+        const lDates = Array.from(state.days.keys()).sort();
+        const r = await confirmDialog({
+          title: 'Online-Daten gefunden',
+          text: `<b>Online:</b> ${rDates.length} Tage, letzter ${fmtDate(rDates[rDates.length - 1])}<br><b>Dieses Gerät:</b> ${lDates.length} Tage, letzter ${fmtDate(lDates[lDates.length - 1])}<br><br>Mit Haken übernimmt dieses Gerät den Online-Stand (vorher Backup). Ohne Haken werden beide zusammengeführt – pro Tag gewinnt die neueste Änderung.`,
+          ok: 'Verbinden', checkbox: 'Online-Stand übernehmen (empfohlen)', checked: true
+        });
+        if (!r) { sync.cfg = null; sync.meta = freshSyncMeta(); busy(false); return; }
+        replace = r.checked;
+        if (replace) await createBackup('Vor Sync-Verbindung');
+      }
+    } else if (!state.settings.syncAt) {
+      state.settings.syncAt = Date.now();
+      await DB.put('meta', { key: 'settings', value: state.settings });
+    }
+    sync.meta.linked = true;
+    sync.meta.dirty = true;
+    await runSync({ manual: true, link: { replace } });
+    await saveSyncCfg();
+    await saveSyncMeta();
+    refresh();
+    fillSettingsForm();
+    if (state.view === 'data') { updateStorageInfo(); renderCashOverview(); renderBackups(); }
+    $('#syncGroup').innerHTML = '';
+    renderSyncGroup();
+    toast(remote ? 'Verbunden – Daten abgeglichen' : 'Verbunden – Daten hochgeladen');
+  } catch (e) {
+    sync.cfg = null;
+    sync.meta = freshSyncMeta();
+    setSyncStatus('off');
+    busy(false);
+    toast((e && e.message) || 'Verbindung fehlgeschlagen', true);
+  }
+}
+
+async function syncDisconnect() {
+  const ok = await confirmDialog({ title: 'Sync trennen?', text: 'Dieses Gerät gleicht dann nicht mehr ab. Deine Daten bleiben hier und online erhalten; Token und Passwort werden von diesem Gerät gelöscht.', ok: 'Trennen', danger: true });
+  if (!ok) return;
+  clearTimeout(sync.timer);
+  sync.cfg = null;
+  sync.meta = freshSyncMeta();
+  try { await DB.del('meta', 'syncCfg'); await DB.del('meta', 'sync'); } catch { /* egal */ }
+  setSyncStatus('off');
+  $('#syncGroup').innerHTML = '';
+  renderSyncGroup();
+  toast('Sync auf diesem Gerät getrennt');
+}
+
+function bindSync() {
+  $$('.brand').forEach(b => {
+    const s = document.createElement('span');
+    s.className = 'bsync';
+    s.setAttribute('role', 'button');
+    s.addEventListener('click', () => { setView('data'); setTimeout(() => $('#syncGroup').scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }), 60); });
+    b.appendChild(s);
+  });
+  $('#syncGroup').addEventListener('click', e => {
+    if (e.target.closest('#btnSyncOn')) syncConnect();
+    else if (e.target.closest('#btnSyncNow')) runSync({ manual: true }).then(ok => ok && toast('Synchronisiert'));
+    else if (e.target.closest('#btnSyncOff')) syncDisconnect();
+  });
+  $('#syncGroup').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'syPw') syncConnect(); });
+  $('#syncGroup').addEventListener('input', e => {
+    if (e.target.id === 'syOwner') { const a = $('#syTokenLink'); if (a) a.href = tokenUrl(e.target.value.trim()); }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!syncOn()) return;
+    if (document.visibilityState === 'visible') { if (Date.now() - sync.lastRun > 4000) runSync(); }
+    else if (sync.meta.dirty) runSync(); // vor dem Wegwechseln noch hochladen
+  });
+  window.addEventListener('online', () => syncSoon(300));
+  setInterval(() => {
+    if (syncOn() && document.visibilityState === 'visible' && !sync.busy && Date.now() - sync.lastRun > 55000) runSync();
+  }, 15000);
 }
 
 /* =========================================================
@@ -2662,13 +4058,17 @@ async function init() {
   bindEvents();
   bindSheet();
   bindKeyboard();
+  bindSync();
+  await loadSyncState();
+  renderSyncGroup();
   fillSettingsForm();
   refresh({ resetMonth: true });
   $('#installCard').hidden = !(isIOS() && !isStandalone());
   const v = ls.get('bj.view', 'calendar');
-  if (v !== 'calendar' && ['stats', 'charts', 'net', 'data'].includes(v)) setView(v);
+  if (v !== 'calendar' && ['stats', 'bots', 'charts', 'net', 'data'].includes(v)) setView(v);
   if (!ok) toast('Lokaler Speicher nicht verfügbar – bitte regelmäßig exportieren', true);
   try { await autoBackup(); } catch { /* optional */ }
+  if (syncOn()) runSync();
 }
 
 init();
