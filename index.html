@@ -342,6 +342,16 @@ button.bot-row:active{opacity:.7}
 .gchip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px 0 12px;border-radius:999px;background:var(--card-3);font-weight:750;font-size:14px}
 .gchip span{color:var(--faint);font-weight:600;font-size:15px}
 .gchip.pos{background:var(--pos-soft)}.gchip.neg{background:var(--neg-soft)}
+.gfee{display:flex;align-items:center;gap:8px;padding:2px 2px 0}
+.gfee .gfl{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:650;color:var(--muted)}
+.fchips{display:flex;gap:6px}
+.fchip{padding:8px 10px;border-radius:10px;background:var(--card-2);color:var(--muted);font-weight:700;font-size:13.5px;border:1.5px solid transparent;font-variant-numeric:tabular-nums}
+.fchip.on{color:var(--gold);border-color:var(--gold)}
+.feein{display:flex;align-items:center;gap:4px;width:88px;flex:none;background:var(--card-2);border:1.5px solid transparent;border-radius:10px;padding:0 10px}
+.feein:focus-within{border-color:var(--accent)}
+.feein.err{border-color:var(--neg);animation:shake .3s}
+.feein input{flex:1 1 0;width:0;min-width:0;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:16px;font-weight:700;padding:8px 0;text-align:right;font-variant-numeric:tabular-nums}
+.feein .cur{color:var(--faint);font-weight:650}
 .gcalc{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);padding:2px 2px 0}
 .gcalc b{font-weight:750;margin-left:3px}
 .bcnt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:rgba(255,255,255,.25);font-size:12.5px;font-weight:800;margin-left:2px}
@@ -828,7 +838,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
       <div class="setting">
         <div class="row-2">
           <label class="flabel" for="setGoldStart">Start Bot 2<input class="field" type="date" id="setGoldStart"></label>
-          <label class="flabel" for="setGoldFee">Gebühr je Position Bot 2 (€)<input class="field" type="text" inputmode="decimal" id="setGoldFee" autocomplete="off"></label>
+          <label class="flabel" for="setGoldFee">Standard-Gebühr je Position Bot 2 (€)<input class="field" type="text" inputmode="decimal" id="setGoldFee" autocomplete="off"></label>
         </div>
         <p class="footnote" style="margin:4px 0 0">Wird von jedem eingetragenen Ergebnis (wie in MetaTrader, vor Gebühr) abgezogen. Eine Änderung gilt für neu erfasste Trades.</p>
       </div>
@@ -910,7 +920,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   // Mehrere Einträge = Preisänderungen; jeder gilt bis zum nächsten "from".
   costs: [{ from: '2026-10-21', cents: 3240, day: 21 }],
   // Bot 1 (BTC, max. 2 Trades/Tag) und Bot 2 (Gold, beliebig viele Trades) laufen auf demselben Kapital
-  bots: { btcName: 'BTC-Bot', goldName: 'Gold-Bot', goldStart: '2026-11-30', goldFeeCents: 10 }
+  bots: { btcName: 'BTC-Bot', goldName: 'Gold-Bot', goldStart: '2026-11-30', goldFeeCents: 5, feeV: 2 }
 });
 const ANNUAL_MIN_DAYS = 30;     // Annualisierte Rendite erst ab 30 Kalendertagen anzeigen
 const MAX_TRADES = 2;           // max. Trades pro Kalendertag (BTC-Bot)
@@ -1203,7 +1213,8 @@ async function loadAll() {
   const s = meta.find(m => m.key === 'settings');
   state.settings = { ...DEFAULT_SETTINGS, ...(s ? s.value : {}) };
   state.settings.costs = cleanCosts(state.settings.costs);
-  state.settings.bots = { ...DEFAULT_SETTINGS.bots, ...(state.settings.bots || {}) };
+  const sb = state.settings.bots || {};
+  state.settings.bots = { ...DEFAULT_SETTINGS.bots, ...sb, ...(sb.feeV ? {} : { goldFeeCents: 5, feeV: 2 }) };
 }
 
 /** Kostenpläne bereinigen und nach Startdatum sortieren */
@@ -1633,7 +1644,7 @@ function goToday() {
    ========================================================= */
 const editor = { date: null, slots: [null, null], gold: [], flows: [], tab: 'btc', g: null, c: null };
 const newSlot = () => ({ type: 'up', sign: 1, amount: '', note: '', m: nowMin(), ts: 0, saved: false });
-const newGForm = () => ({ sign: 1, amount: '', note: '', m: nowMin(), pos: [], edit: -1 });
+const newGForm = () => ({ sign: 1, amount: '', note: '', m: nowMin(), fee: feeNow(), feeStr: nf2.format(feeNow() / 100), pos: [], edit: -1 });
 
 /** Kann der Gold-Bot an diesem Tag erfasst werden? (ab Start oder wenn schon Gold-Trades vorhanden) */
 function goldOpenOn(iso) {
@@ -1871,6 +1882,8 @@ async function clearDay() {
 const fmtTime = ts => { if (!ts) return ''; const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const posStr = c => (c < 0 ? MINUS : '') + nf2.format(Math.abs(c) / 100);
 const feeNow = () => state.settings.bots.goldFeeCents;
+const FEE_PRESETS = [5, 10]; // Schnellwahl Gebühr je Position (Cent)
+const MAX_FEE = 999;
 
 function goldFormHTML() {
   const g = editor.g;
@@ -1889,6 +1902,11 @@ function goldFormHTML() {
       </label>
       <div class="gchips" id="gChips" aria-live="polite"></div>
       <div class="gcalc" id="gCalc"></div>
+      <div class="gfee">
+        <span class="gfl">Gebühr je Position</span>
+        <div class="fchips">${FEE_PRESETS.map(v => `<button type="button" class="fchip" data-act="gfee" data-v="${v}" data-keepfocus>${nf2.format(v / 100)}</button>`).join('')}</div>
+        <label class="feein" id="gFeeWrap"><input id="gFee" type="text" inputmode="decimal" autocomplete="off" value="${esc(g.feeStr)}" aria-label="Gebühr je Position in Euro"><span class="cur">€</span></label>
+      </div>
       <div class="trow"><input class="field time" id="gTime" type="time" value="${fmtMin(g.m)}" aria-label="Uhrzeit des Trades"><input class="field" id="gNote" type="text" maxlength="200" enterkeyhint="done" placeholder="Notiz (optional)" value="${esc(g.note)}" aria-label="Notiz"></div>
     </div>
     <p class="hint" style="margin-top:8px" id="gHint"></p>
@@ -1904,7 +1922,12 @@ function pendingPositions(includeInput = true) {
   if (includeInput) { const p = parseAmount(g.amount); if (p) pos.push((p.cents * g.sign) || 0); }
   return pos;
 }
-const tradeFee = () => (editor.g.edit >= 0 ? editor.gold[editor.g.edit].fee : feeNow());
+/** Gebühr je Position für diesen Trade (im Formular anpassbar, vorbelegt mit dem Standard aus den Einstellungen) */
+const tradeFee = () => (Number.isInteger(editor.g.fee) ? editor.g.fee : 0);
+function parseFee(str) {
+  const p = parseAmount(str);
+  return p && !p.neg && p.cents <= MAX_FEE ? p.cents : null;
+}
 
 /** Aktualisiert Formular-Infos, Liste, Fußzeile – ohne das Eingabefeld neu zu bauen (Tastatur bleibt offen) */
 function updateGoldUI() {
@@ -1915,7 +1938,8 @@ function updateGoldUI() {
   const cancel = $('#gCancel');
   if (cancel) cancel.hidden = g.edit < 0 && !g.pos.length;
   const hint = $('#gHint');
-  if (hint) hint.textContent = `Ergebnisse wie in MetaTrader (vor Gebühr) · ${money(tradeFee())} je Position wird abgezogen`;
+  if (hint) hint.textContent = 'Ergebnisse wie in MetaTrader (vor Gebühr) · die Gebühr wird je Position abgezogen';
+  $$('[data-act="gfee"]', $('#sheet')).forEach(x => x.classList.toggle('on', +x.dataset.v === g.fee));
 
   const chips = $('#gChips');
   if (chips) {
@@ -1968,6 +1992,10 @@ function resetGoldForm() {
   if (a) a.value = editor.g.amount;
   if (nt) nt.value = editor.g.note;
   if (tm) tm.value = fmtMin(editor.g.m);
+  const fe = $('#gFee');
+  if (fe) fe.value = editor.g.feeStr;
+  const fw = $('#gFeeWrap');
+  if (fw) fw.classList.remove('err');
   syncGoldSign();
 }
 function shakeGold() {
@@ -2004,6 +2032,7 @@ function goldSaveTrade() {
   const pos = pendingPositions();
   if (!pos.length) { shakeGold(); toast('Mindestens ein Ergebnis eingeben', true); return; }
   if (pos.length > MAX_POS) { toast(`Maximal ${MAX_POS} Positionen pro Trade`, true); return; }
+  if (!Number.isInteger(g.fee)) { const w = $('#gFeeWrap'); if (w) { w.classList.remove('err'); void w.offsetWidth; w.classList.add('err'); } toast(`Bitte gültige Gebühr je Position eingeben (0–${money(MAX_FEE)})`, true); return; }
   const wasEdit = g.edit >= 0;
   if (!wasEdit && editor.gold.length >= MAX_GOLD) { toast(`Maximal ${MAX_GOLD} Gold-Trades pro Tag`, true); return; }
   const fee = tradeFee();
@@ -2021,7 +2050,7 @@ function goldSaveTrade() {
 function goldEdit(k) {
   const t = editor.gold[k];
   if (!t) return;
-  editor.g = { sign: 1, amount: '', note: t.note || '', m: t.m, pos: t.pos.slice(), edit: k };
+  editor.g = { sign: 1, amount: '', note: t.note || '', m: t.m, fee: t.fee, feeStr: nf2.format(t.fee / 100), pos: t.pos.slice(), edit: k };
   resetGoldForm();
   updateGoldUI();
   const a = $('#gAmt');
@@ -2249,6 +2278,7 @@ function bindSheet() {
     else if (act === 'tab') { if (editor.tab !== b.dataset.v) { editor.tab = b.dataset.v; renderEditor(); } }
     else if (act === 'gsign') { editor.g.sign = +b.dataset.v; syncGoldSign(); }
     else if (act === 'gpos') goldAddPosition();
+    else if (act === 'gfee') { editor.g.fee = +b.dataset.v; editor.g.feeStr = nf2.format(editor.g.fee / 100); const fe = $('#gFee'); if (fe) fe.value = editor.g.feeStr; $('#gFeeWrap').classList.remove('err'); updateGoldUI(); }
     else if (act === 'gsave') goldSaveTrade();
     else if (act === 'gchip') { editor.g.pos.splice(k, 1); updateGoldUI(); }
     else if (act === 'gcancel') { editor.g = newGForm(); resetGoldForm(); updateGoldUI(); }
@@ -2285,6 +2315,15 @@ function bindSheet() {
       return;
     }
     if (t.id === 'gNote') { editor.g.note = t.value; return; }
+    if (t.id === 'gFee') {
+      const clean = t.value.replace(/[^\d.,]/g, '');
+      if (clean !== t.value) t.value = clean;
+      editor.g.feeStr = clean;
+      editor.g.fee = parseFee(clean);
+      $('#gFeeWrap').classList.remove('err');
+      updateGoldUI();
+      return;
+    }
     if (t.id === 'gTime') { editor.g.m = parseMin(t.value); updateEditorSummary(); return; }
     if (t.id === 'cTime') { editor.c.m = parseMin(t.value); updateEditorSummary(); return; }
     if (t.id === 'cAmt') {
@@ -2317,7 +2356,7 @@ function bindSheet() {
     if (e.target.id === 'gAmt') goldAddPosition(); else if (e.target.id === 'gNote') goldSaveTrade(); else if (e.target.id === 'cAmt' || e.target.id === 'cNote') cashSave(); else e.target.blur();
   });
   sh.addEventListener('focusin', e => {
-    if (e.target.tagName === 'INPUT' && e.target.id !== 'gAmt' && e.target.id !== 'cAmt') setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }), 280);
+    if (e.target.tagName === 'INPUT' && e.target.id !== 'gAmt' && e.target.id !== 'cAmt' && e.target.id !== 'gFee') setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }), 280);
   });
   $('#sheetBackdrop').addEventListener('click', requestCloseSheet);
 
@@ -3152,7 +3191,7 @@ function renderBotDetail(b) {
       <div class="card-head"><div><h2>Zeiträume</h2><p>${name} allein</p></div></div>
       <table class="btable"><tr><th></th><th>Gewinn</th><th>Rendite</th><th>Trades</th></tr>${pRows}</table>
     </article>
-    <p class="footnote">Rendite zeitgewichtet: jeder Trade von ${name} ÷ Kontostand direkt vor dem Trade (Reihenfolge nach Uhrzeit, also inkl. der Gewinne des anderen Bots davor), verkettet ab ${fmtDate(fromDayNum(S.s0))}. Ein- und Auszahlungen zählen nicht als Gewinn.${b === 'gold' ? ` Ein Trade besteht aus mehreren Positionen; Gewinn = Summe der MetaTrader-Ergebnisse minus ${money(state.settings.bots.goldFeeCents)} Gebühr je Position.` : ''}</p>`;
+    <p class="footnote">Rendite zeitgewichtet: jeder Trade von ${name} ÷ Kontostand direkt vor dem Trade (Reihenfolge nach Uhrzeit, also inkl. der Gewinne des anderen Bots davor), verkettet ab ${fmtDate(fromDayNum(S.s0))}. Ein- und Auszahlungen zählen nicht als Gewinn.${b === 'gold' ? ` Ein Trade besteht aus mehreren Positionen; Gewinn = Summe der MetaTrader-Ergebnisse minus Gebühr je Position (Standard ${money(state.settings.bots.goldFeeCents)}, beim Eintragen je Trade anpassbar).` : ''}</p>`;
 
   if (!S.n) { emptyChart($('#chBot')); emptyChart($('#chBotDays')); return; }
   lineChart($('#chBot'), {
@@ -3178,7 +3217,7 @@ function buildExport() {
     settings: {
       startDate: s.startDate, startCapital: s.startCapitalCents / 100, strongPct: s.strongPct,
       costs: (s.costs || []).map(p => ({ from: p.from, monthly: p.cents / 100, day: p.day })),
-      bots: { btcName: s.bots.btcName, goldName: s.bots.goldName, goldStart: s.bots.goldStart, goldFee: s.bots.goldFeeCents / 100 }
+      bots: { btcName: s.bots.btcName, goldName: s.bots.goldName, goldStart: s.bots.goldStart, goldFee: s.bots.goldFeeCents / 100, goldFeeV: 2 }
     },
     days: Array.from(state.days.values())
       .sort((a, b) => (a.date < b.date ? -1 : 1))
@@ -3218,7 +3257,7 @@ function parseExport(obj) {
     if (typeof b.btcName === 'string' && b.btcName.trim()) nb.btcName = b.btcName.trim().slice(0, 20);
     if (typeof b.goldName === 'string' && b.goldName.trim()) nb.goldName = b.goldName.trim().slice(0, 20);
     if (b.goldStart !== undefined) { if (!isISODate(b.goldStart)) throw new Error('Ungültiges Startdatum für Bot 2.'); nb.goldStart = b.goldStart; }
-    if (b.goldFee !== undefined) { const f = Math.round(Number(b.goldFee) * 100); if (Number.isFinite(f) && f >= 0) nb.goldFeeCents = f; }
+    if (b.goldFee !== undefined && b.goldFeeV === 2) { /* ältere Exporte hatten noch den alten Standard 0,10 € */ const f = Math.round(Number(b.goldFee) * 100); if (Number.isFinite(f) && f >= 0) nb.goldFeeCents = f; }
     settings.bots = nb;
   }
   const seen = new Set();
@@ -3432,7 +3471,7 @@ async function saveSettingsForm() {
   if (!isISODate(gs) || gs < sd) { toast('Start Bot 2 muss ein gültiges Datum ab dem Startdatum sein', true); return; }
   const gf = parseAmount($('#setGoldFee').value);
   if (!gf || gf.neg) { toast('Bitte gültige Gebühr je Position eingeben', true); return; }
-  state.settings = { ...state.settings, startDate: sd, startCapitalCents: cap.cents, strongPct: strong, theme, bots: { btcName: bn1, goldName: bn2, goldStart: gs, goldFeeCents: gf.cents } };
+  state.settings = { ...state.settings, startDate: sd, startCapitalCents: cap.cents, strongPct: strong, theme, bots: { btcName: bn1, goldName: bn2, goldStart: gs, goldFeeCents: gf.cents, feeV: 2 } };
   await saveSettings();
   applyTheme();
   state.customRange = null;
